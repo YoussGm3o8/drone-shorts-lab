@@ -1,0 +1,7 @@
+runs/
+renders/
+out/
+models/
+plugin/build/
+__pycache__/
+*.pyc
