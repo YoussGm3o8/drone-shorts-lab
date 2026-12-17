@@ -1,0 +1,10 @@
+set ATC_RAT_PIT_P 0.3
+set ATC_RAT_RLL_P 0.3
+ST EKF3 IMU0 MAG0 in-flight yaw alignment complete
+ST EKF3 IMU1 MAG0 in-flight yaw alignment complete
+takeoff+hover: max|pitch|=0.0 rms_pitch=0.0 max|roll|=0.6 rms_roll=0.2 peak_speed=0.0 pos=(0.0,0.0,10.2)
+ST EKF3 IMU0 is using GPS
+ST EKF3 IMU1 is using GPS
+dash 40m north: max|pitch|=20.5 rms_pitch=9.7 max|roll|=0.9 rms_roll=0.3 peak_speed=9.6 pos=(40.0,0.0,10.0)
+ST PrecLand: Failsafe Measures
+land: max|pitch|=0.1 rms_pitch=0.0 max|roll|=0.6 rms_roll=0.3 peak_speed=0.0 pos=(40.0,0.0,7.2)

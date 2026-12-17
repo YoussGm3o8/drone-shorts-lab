@@ -1,0 +1,49 @@
+{
+"duration": 43.579999999999984,
+"marks": [
+[
+0.8128,
+"cmd:sudo apt update"
+],
+[
+2.1425,
+"enter"
+],
+[
+3.7703,
+"done"
+],
+[
+4.6705,
+"cmd:sudo apt install -y dotnet-sdk-10.0 mono-devel rsync mono-runtime ca-certificates-mono libgdiplus fonts-dejavu-core libmono-system-windows-forms4.0-cil libmono-system-web-extensions4.0-cil libmono-system-management4.0-cil libmono-system-servicemodel4.0a-cil libmono-system-data-entity4.0-cil libmono-system-net-http4.0-cil libgl1 libgl1-mesa-dri"
+],
+[
+24.8518,
+"enter"
+],
+[
+29.8518,
+"done"
+],
+[
+30.752,
+"cmd:git clone --depth 1 https://github.com/ArduPilot/MissionPlanner.git"
+],
+[
+34.881699999999995,
+"enter"
+],
+[
+39.881699999999995,
+"done"
+],
+[
+40.78189999999999,
+"cmd:cd MissionPlanner"
+],
+[
+42.07969999999999,
+"enter"
+]
+]
+}

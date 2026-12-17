@@ -1,0 +1,16 @@
+set ATC_RAT_PIT_P 0.45
+set ATC_RAT_RLL_P 0.45
+ST EKF3 IMU1 MAG0 in-flight yaw alignment complete
+ST EKF3 IMU0 MAG0 in-flight yaw alignment complete
+ST Potential Thrust Loss (4)
+ST Potential Thrust Loss (2)
+takeoff+hover: max|pitch|=0.9 rms_pitch=0.3 max|roll|=5.5 rms_roll=1.2 peak_speed=0.2 pos=(-0.0,0.0,4.8)
+ST Potential Thrust Loss (1)
+ST Potential Thrust Loss (3)
+dash north: max|pitch|=65.2 rms_pitch=16.1 max|roll|=74.1 rms_roll=11.4 peak_speed=9.6 pos=(40.3,-0.1,1.8)
+ST PrecLand: Failsafe Measures
+ST Potential Thrust Loss (3)
+ST EKF3 IMU1 is using GPS
+ST EKF3 IMU0 is using GPS
+ST Disarming motors
+land: max|pitch|=7.6 rms_pitch=2.3 max|roll|=4.6 rms_roll=1.5 peak_speed=0.5 pos=(40.0,-0.1,0.2)

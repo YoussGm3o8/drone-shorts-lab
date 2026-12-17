@@ -1,0 +1,72 @@
+ST RCInput: decoding UDP (Pulses)
+ST QuadPlane initialised, Frame: QUAD/X
+ST Ground start
+ST Skipping INS calibration
+ST Calibrating barometer
+ST Barometer 1 calibration complete
+ST Barometer 2 calibration complete
+ST Airspeed 1 calibration started
+ST ArduPilot Ready
+ST Throttle failsafe off
+ST Field Elevation Set: 584m
+ST Airspeed 1 calibrated
+ST GPS 1: probing for u-blox at 230400 baud
+ST GPS 1: detected u-blox
+ST EKF3 IMU0 initialised
+ST EKF3 IMU1 initialised
+ST EKF3 IMU1 tilt alignment complete
+ST EKF3 IMU0 tilt alignment complete
+ST EKF3 IMU0 MAG0 initial yaw alignment complete
+ST EKF3 IMU1 MAG0 initial yaw alignment complete
+ST EKF3 IMU0 origin set
+ST EKF3 IMU0 is using GPS
+ST EKF3 IMU1 origin set
+ST EKF3 IMU1 is using GPS
+home (-35.3632621, 149.1652374)
+ack MISSION_ACK {target_system : 255, target_component : 0, type : 0, mission_type : 0}
+armed
+[  0.0] alt= 584.1 as=  0.5 gs=  0.0 thr=  0 roll= -0.0 pitch=  0.0 tilt=1481 mot=1107,1107,1107,1107 ail=1500 vt=1500,1500 mode=AUTO
+[  0.6] alt= 584.1 as=  0.9 gs=  0.0 thr=  6 roll= -0.0 pitch=  0.0 tilt=1303 mot=1274,1263,1274,1263 ail=1500 vt=1500,1500 mode=AUTO
+[  1.2] alt= 584.3 as=  1.1 gs=  0.6 thr= 35 roll= -0.0 pitch= -1.2 tilt=1037 mot=1599,1558,1599,1558 ail=1500 vt=1559,1574 mode=AUTO
+[  1.8] alt= 585.5 as=  0.3 gs=  0.4 thr= 32 roll= -0.0 pitch=  3.1 tilt=1000 mot=1561,1543,1561,1543 ail=1500 vt=1507,1509 mode=AUTO
+[  2.4] alt= 587.2 as=  0.6 gs=  0.0 thr= 29 roll= -0.0 pitch=  3.0 tilt=1000 mot=1542,1525,1541,1525 ail=1500 vt=1499,1499 mode=AUTO
+[  3.0] alt= 588.7 as=  0.5 gs=  0.2 thr= 28 roll= -0.0 pitch=  1.5 tilt=1000 mot=1531,1504,1530,1503 ail=1500 vt=1501,1501 mode=AUTO
+[  3.6] alt= 590.3 as=  0.8 gs=  0.3 thr= 28 roll=  0.0 pitch=  0.9 tilt=1000 mot=1530,1505,1529,1505 ail=1500 vt=1500,1501 mode=AUTO
+[  4.2] alt= 591.8 as=  1.0 gs=  0.4 thr= 28 roll=  0.0 pitch=  0.1 tilt=1000 mot=1532,1507,1532,1507 ail=1500 vt=1500,1500 mode=AUTO
+[  4.8] alt= 593.3 as=  0.1 gs=  0.4 thr= 28 roll=  0.0 pitch= -0.6 tilt=1000 mot=1532,1507,1532,1506 ail=1500 vt=1500,1500 mode=AUTO
+[  5.4] alt= 594.8 as=  0.9 gs=  0.3 thr= 28 roll=  0.0 pitch= -1.1 tilt=1000 mot=1532,1507,1532,1507 ail=1500 vt=1500,1500 mode=AUTO
+[  6.0] alt= 596.3 as=  0.8 gs=  0.1 thr= 28 roll= -0.0 pitch= -1.4 tilt=1000 mot=1531,1506,1532,1506 ail=1500 vt=1500,1500 mode=AUTO
+[  6.7] alt= 597.8 as=  0.9 gs=  0.0 thr= 28 roll=  0.0 pitch= -1.3 tilt=1000 mot=1532,1506,1532,1506 ail=1500 vt=1500,1500 mode=AUTO
+[  7.3] alt= 599.2 as=  0.7 gs=  0.1 thr= 29 roll=  0.0 pitch= -0.6 tilt=1000 mot=1541,1524,1541,1524 ail=1500 vt=1497,1497 mode=AUTO
+[  7.9] alt= 600.7 as=  0.9 gs=  0.2 thr= 30 roll= -0.0 pitch= -0.7 tilt=1000 mot=1543,1524,1543,1524 ail=1500 vt=1498,1497 mode=AUTO
+[  8.5] alt= 602.2 as=  0.7 gs=  0.2 thr= 29 roll=  0.0 pitch= -0.4 tilt=1000 mot=1541,1523,1541,1523 ail=1500 vt=1499,1499 mode=AUTO
+[  9.1] alt= 603.8 as=  0.7 gs=  0.2 thr= 29 roll= -0.0 pitch= -0.2 tilt=1000 mot=1541,1522,1541,1522 ail=1500 vt=1500,1500 mode=AUTO
+[  9.7] alt= 605.3 as=  0.5 gs=  0.2 thr= 29 roll=  0.0 pitch=  0.1 tilt=1000 mot=1540,1522,1541,1522 ail=1500 vt=1500,1500 mode=AUTO
+[ 10.3] alt= 606.8 as=  0.6 gs=  0.1 thr= 29 roll= -0.0 pitch=  0.3 tilt=1000 mot=1541,1522,1541,1522 ail=1500 vt=1500,1500 mode=AUTO
+[ 10.9] alt= 608.3 as=  0.6 gs=  0.1 thr= 29 roll= -0.0 pitch=  0.3 tilt=1000 mot=1541,1523,1542,1523 ail=1500 vt=1500,1500 mode=AUTO
+[ 11.1] ST Mission: 2 WP
+[ 11.1] ST Transition started airspeed 0.6
+[ 11.5] alt= 609.8 as=  0.8 gs=  0.1 thr= 16 roll=  0.0 pitch=  0.4 tilt=1072 mot=1531,1512,1531,1512 ail=1500 vt=1496,1494 mode=AUTO
+[ 12.1] alt= 611.1 as=  1.0 gs=  0.9 thr= 76 roll= -0.0 pitch=  0.3 tilt=1340 mot=1528,1469,1528,1469 ail=1500 vt=1500,1499 mode=AUTO
+[ 12.7] alt= 611.9 as=  2.1 gs=  3.6 thr= 85 roll= -0.0 pitch= -2.2 tilt=1500 mot=1651,1516,1651,1516 ail=1500 vt=1515,1519 mode=AUTO
+[ 13.3] alt= 612.6 as=  5.4 gs=  7.5 thr= 83 roll=  0.0 pitch= -3.5 tilt=1500 mot=1792,1598,1792,1598 ail=1499 vt=1699,1750 mode=AUTO
+[ 14.0] alt= 612.3 as=  9.4 gs= 11.6 thr= 68 roll=  0.2 pitch=-25.9 tilt=1500 mot=1950,1678,1949,1677 ail=1497 vt=1699,1751 mode=AUTO
+[ 14.6] alt= 609.0 as= 14.1 gs= 14.7 thr= 64 roll=  0.2 pitch=-34.3 tilt=1500 mot=1950,1627,1949,1627 ail=1500 vt=1700,1749 mode=AUTO
+[ 14.9] ST Transition airspeed reached 18.6
+[ 15.0] ST Angle assist r=0 p=-36
+[ 15.0] ST Transition started airspeed 18.6
+[ 15.2] alt= 602.8 as= 18.6 gs= 17.6 thr= 73 roll=  0.3 pitch=-36.9 tilt=1517 mot=1950,1573,1949,1573 ail=1500 vt=1700,1749 mode=AUTO
+[ 15.8] alt= 594.9 as= 22.7 gs= 21.0 thr= 40 roll=  0.4 pitch=-35.0 tilt=1445 mot=1950,1568,1949,1567 ail=1500 vt=1700,1749 mode=AUTO
+[ 16.4] alt= 587.1 as= 26.4 gs= 26.7 thr=  0 roll=  0.5 pitch=-22.7 tilt=1179 mot=1950,1666,1949,1665 ail=1500 vt=1700,1749 mode=AUTO
+[ 16.6] ST Transition airspeed reached 28.3
+[ 17.0] alt= 584.4 as= 27.5 gs= 27.2 thr=  0 roll= -1.7 pitch=  4.1 tilt=1087 mot=1950,1708,1940,1706 ail=1515 vt=1486,1474 mode=AUTO
+[ 17.6] alt= 586.7 as= 26.9 gs= 27.5 thr=  0 roll=  1.5 pitch=  2.6 tilt=1354 mot=1950,1648,1945,1643 ail=1500 vt=1471,1464 mode=AUTO
+[ 18.2] alt= 587.3 as= 26.8 gs= 27.3 thr=  0 roll=  1.6 pitch= -4.7 tilt=1620 mot=1950,1477,1948,1474 ail=1499 vt=1557,1573 mode=AUTO
+[ 18.8] alt= 585.9 as= 26.0 gs= 25.9 thr=  0 roll=  1.3 pitch= -7.4 tilt=1887 mot=1950,1259,1949,1258 ail=1499 vt=1619,1650 mode=AUTO
+[ 18.9] ST Transition FW done
+[ 19.4] alt= 584.3 as= 24.6 gs= 24.5 thr=  0 roll=  0.9 pitch= -5.7 tilt=2000 mot=1056,1056,1056,1056 ail=1499 vt=1585,1608 mode=AUTO
+[ 20.0] alt= 584.1 as= 21.6 gs= 21.0 thr=  6 roll=  1.6 pitch=  0.0 tilt=2000 mot=1078,1000,1077,1000 ail=1488 vt=1595,1626 mode=AUTO
+[ 20.6] ST Transition started airspeed 17.9
+[ 20.6] alt= 584.1 as= 18.8 gs= 17.8 thr= 64 roll= -0.0 pitch=  0.0 tilt=2000 mot=1677,1000,1678,1000 ail=1502 vt=1629,1660 mode=AUTO
+[ 21.3] alt= 584.2 as= 16.0 gs= 14.9 thr=100 roll=  0.0 pitch= -6.5 tilt=1792 mot=1950,1483,1946,1471 ail=1502 vt=1632,1664 mode=AUTO
+[ 21.9] alt= 584.2 as= 12.8 gs= 11.6 thr=100 roll=  0.0 pitch=-15.9 tilt=1525 mot=1949,1700,1950,1699 ail=1502 vt=1700,1749 mode=AUTO

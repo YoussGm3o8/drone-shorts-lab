@@ -1,0 +1,11 @@
+set ATC_RAT_PIT_P 0.6
+set ATC_RAT_RLL_P 0.6
+ST Potential Thrust Loss (3)
+ST Potential Thrust Loss (1)
+takeoff+hover: max|pitch|=11.6 rms_pitch=2.0 max|roll|=4.3 rms_roll=1.5 peak_speed=0.9 pos=(0.4,-0.0,0.3)
+ST EKF3 IMU0 is using GPS
+ST EKF3 IMU1 is using GPS
+ST Crash: Disarming: AngErr=35>30, Accel=0.3<3.0
+ST Disarming motors
+dash 40m north: max|pitch|=64.8 rms_pitch=61.1 max|roll|=3.8 rms_roll=0.4 peak_speed=0.9 pos=(1.9,0.0,0.2)
+land: max|pitch|=64.7 rms_pitch=64.7 max|roll|=0.0 rms_roll=0.0 peak_speed=0.0 pos=(1.9,0.0,0.2)

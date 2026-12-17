@@ -1,0 +1,70 @@
+ST RCInput: decoding UDP (Pulses)
+ST QuadPlane initialised, Frame: QUAD/X
+ST Ground start
+ST Skipping INS calibration
+ST Calibrating barometer
+ST Barometer 1 calibration complete
+ST Barometer 2 calibration complete
+ST Airspeed 1 calibration started
+ST ArduPilot Ready
+ST Throttle failsafe off
+ST Field Elevation Set: 584m
+ST Airspeed 1 calibrated
+ST GPS 1: probing for u-blox at 230400 baud
+ST GPS 1: detected u-blox
+ST EKF3 IMU0 initialised
+ST EKF3 IMU1 initialised
+ST EKF3 IMU1 tilt alignment complete
+ST EKF3 IMU0 tilt alignment complete
+ST EKF3 IMU0 MAG0 initial yaw alignment complete
+ST EKF3 IMU1 MAG0 initial yaw alignment complete
+ST EKF3 IMU1 origin set
+ST EKF3 IMU0 origin set
+ST EKF3 IMU1 is using GPS
+ST EKF3 IMU0 is using GPS
+home (-35.3632621, 149.1652374)
+ack MISSION_ACK {target_system : 255, target_component : 0, type : 0, mission_type : 0}
+armed
+[  0.0] alt= 584.1 as=  0.3 gs=  0.0 thr=  0 roll= -0.0 pitch=  0.0 tilt=1481 mot=1106,1106,1106,1106 ail=1500 vt=1500,1500 mode=AUTO
+[  3.0] alt= 588.7 as=  0.4 gs=  0.2 thr= 28 roll=  0.0 pitch=  1.5 tilt=1000 mot=1531,1504,1530,1503 ail=1500 vt=1502,1502 mode=AUTO
+[  6.1] alt= 596.3 as=  0.6 gs=  0.1 thr= 28 roll= -0.0 pitch= -1.4 tilt=1000 mot=1531,1506,1532,1507 ail=1500 vt=1500,1500 mode=AUTO
+[  9.1] alt= 603.8 as=  0.8 gs=  0.2 thr= 29 roll= -0.0 pitch= -0.2 tilt=1000 mot=1541,1522,1541,1522 ail=1500 vt=1500,1500 mode=AUTO
+[ 11.1] ST Mission: 2 WP
+[ 11.2] ST Transition started airspeed 0.4
+[ 12.1] alt= 611.0 as=  0.8 gs=  0.9 thr= 76 roll= -0.0 pitch=  0.3 tilt=1339 mot=1527,1469,1526,1469 ail=1500 vt=1500,1500 mode=AUTO
+[ 14.9] ST Transition airspeed reached 18.6
+[ 15.0] ST Angle assist r=0 p=-36
+[ 15.0] ST Transition started airspeed 18.6
+[ 15.2] alt= 602.8 as= 18.6 gs= 17.6 thr= 73 roll=  0.4 pitch=-36.9 tilt=1519 mot=1950,1573,1949,1572 ail=1500 vt=1700,1749 mode=AUTO
+[ 16.6] ST Transition airspeed reached 28.4
+[ 18.2] alt= 587.3 as= 26.8 gs= 27.3 thr=  0 roll=  1.7 pitch= -5.4 tilt=1619 mot=1949,1507,1948,1505 ail=1499 vt=1564,1581 mode=AUTO
+[ 18.9] ST Transition FW done
+[ 20.4] ST Transition started airspeed 17.5
+[ 21.3] alt= 584.2 as= 14.5 gs= 13.2 thr=100 roll= -0.0 pitch=-11.6 tilt=1705 mot=1950,1564,1949,1563 ail=1502 vt=1700,1749 mode=AUTO
+[ 24.3] alt= 584.2 as= 10.0 gs= 10.3 thr=100 roll=  0.0 pitch=-15.9 tilt=1500 mot=1949,1651,1949,1650 ail=1503 vt=1700,1748 mode=AUTO
+[ 27.4] alt= 584.2 as=  9.1 gs=  9.4 thr=100 roll=  0.0 pitch=-15.7 tilt=1500 mot=1948,1541,1950,1538 ail=1504 vt=1701,1748 mode=AUTO
+[ 28.4] ST Potential VTOL Thrust Loss (3)
+[ 30.5] alt= 584.1 as= 14.0 gs= 14.8 thr= 91 roll=  0.0 pitch= -4.3 tilt=1500 mot=1947,1531,1949,1525 ail=1505 vt=1621,1648 mode=AUTO
+[ 33.5] alt= 584.1 as= 15.4 gs= 15.9 thr= 76 roll=  0.0 pitch= -4.1 tilt=1500 mot=1946,1533,1950,1521 ail=1508 vt=1605,1627 mode=AUTO
+[ 35.6] ST Reached waypoint #2 dist 52m
+[ 35.6] ST Mission: 3 WP
+[ 36.6] alt= 584.2 as= 15.6 gs= 15.6 thr= 90 roll= 30.8 pitch= -9.8 tilt=1500 mot=1864,1246,1950,1563 ail=1511 vt=1702,1746 mode=AUTO
+[ 39.6] alt= 584.2 as=  6.0 gs=  8.1 thr=100 roll=-28.6 pitch= -4.6 tilt=1500 mot=1472,1552,1815,1220 ail=1900 vt=1800,1625 mode=AUTO
+[ 42.6] alt= 584.3 as=  3.1 gs= 11.9 thr=100 roll= -2.2 pitch= -4.7 tilt=1500 mot=1754,1605,1950,1631 ail=1683 vt=1745,1692 mode=AUTO
+[ 45.7] alt= 588.5 as=  4.1 gs= 11.2 thr=100 roll= 10.6 pitch=  9.7 tilt=1500 mot=1406,1623,1693,1585 ail=1272 vt=1243,1322 mode=AUTO
+[ 48.7] alt= 589.6 as=  7.5 gs= 14.9 thr=100 roll=  2.6 pitch= -6.6 tilt=1500 mot=1566,1512,1950,1741 ail=1511 vt=1684,1723 mode=AUTO
+[ 51.8] alt= 592.9 as=  9.3 gs= 14.2 thr=100 roll=-28.5 pitch=-17.6 tilt=1500 mot=1583,1691,1950,1209 ail=1900 vt=1800,1625 mode=AUTO
+[ 54.8] alt= 593.2 as=  6.2 gs= 12.1 thr=100 roll=-16.8 pitch=  6.9 tilt=1500 mot=1565,1631,1950,1710 ail=1900 vt=1711,1513 mode=AUTO
+[ 57.8] alt= 591.7 as=  6.3 gs= 11.7 thr=100 roll=  4.7 pitch= -7.9 tilt=1500 mot=1596,1631,1950,1602 ail=1884 vt=1793,1626 mode=AUTO
+[ 60.9] alt= 593.9 as=  4.7 gs= 14.3 thr=100 roll= 36.4 pitch= -2.7 tilt=1500 mot=1627,1729,1950,1763 ail=1100 vt=1406,1631 mode=AUTO
+[ 63.9] alt= 596.3 as=  7.9 gs= 12.3 thr=100 roll=-31.6 pitch= -7.2 tilt=1500 mot=1641,1704,1950,1377 ail=1900 vt=1800,1625 mode=AUTO
+[ 66.9] alt= 593.4 as=  3.6 gs= 11.2 thr=100 roll=  7.9 pitch=  9.1 tilt=1500 mot=1559,1574,1950,1702 ail=1442 vt=1309,1298 mode=AUTO
+[ 69.9] alt= 595.4 as=  7.1 gs= 14.6 thr=100 roll= 12.7 pitch=  9.0 tilt=1500 mot=1587,1584,1950,1797 ail=1437 vt=1285,1270 mode=AUTO
+[ 73.0] alt= 598.8 as=  5.3 gs= 13.0 thr=100 roll=  1.1 pitch=-22.6 tilt=1500 mot=1548,1729,1950,1214 ail=1802 vt=1775,1655 mode=AUTO
+[ 73.4] ST Reached waypoint #3 dist 42m
+[ 73.4] ST Mission: 4 WP
+[ 76.0] alt= 597.1 as=  6.1 gs= 12.4 thr=100 roll= -8.4 pitch= -4.2 tilt=1500 mot=1571,1583,1950,1680 ail=1630 vt=1732,1709 mode=AUTO
+[ 79.0] alt= 597.9 as=  9.8 gs= 14.3 thr=100 roll= -5.4 pitch=-10.9 tilt=1500 mot=1646,1542,1950,1616 ail=1872 vt=1793,1633 mode=AUTO
+[ 82.1] alt= 601.4 as=  3.9 gs= 13.6 thr=100 roll= 25.3 pitch=-16.6 tilt=1500 mot=1600,1607,1950,1621 ail=1100 vt=1600,1875 mode=AUTO
+[ 85.1] alt= 600.9 as=  7.5 gs= 11.9 thr=100 roll=-18.8 pitch=-11.4 tilt=1500 mot=1631,1642,1950,1537 ail=1900 vt=1800,1625 mode=AUTO
+[ 88.1] alt= 599.3 as=  9.2 gs= 14.0 thr=100 roll= -3.8 pitch=-12.5 tilt=1500 mot=1638,1538,1950,1631 ail=1865 vt=1791,1635 mode=AUTO

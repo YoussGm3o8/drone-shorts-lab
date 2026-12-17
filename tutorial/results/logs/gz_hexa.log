@@ -1,0 +1,1 @@
+[1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="hexa_orange"]/link[@name="imu_link"]/sensor[@name="imu_sensor"]/gz_frame_id:/root/tut/repo/tutorial-gazebo-sitl/models/hexa_orange/model.sdf:L31]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].

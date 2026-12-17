@@ -1,0 +1,49 @@
+{
+"duration": 26.8611,
+"marks": [
+[
+0.8145,
+"cmd:git clone --recurse-submodules -b Copter-4.7.3 https://github.com/ArduPilot/ardupilot.git"
+],
+[
+6.2858,
+"enter"
+],
+[
+11.2858,
+"done"
+],
+[
+12.185999999999998,
+"cmd:cd ardupilot"
+],
+[
+13.274199999999999,
+"enter"
+],
+[
+13.274499999999994,
+"done"
+],
+[
+14.174699999999993,
+"cmd:DO_AP_STM_ENV=0 Tools/environment_install/install-prereqs-ubuntu.sh -y"
+],
+[
+18.356,
+"enter"
+],
+[
+23.356,
+"done"
+],
+[
+24.256399999999992,
+"cmd:. ~/.profile"
+],
+[
+25.327599999999997,
+"enter"
+]
+]
+}
