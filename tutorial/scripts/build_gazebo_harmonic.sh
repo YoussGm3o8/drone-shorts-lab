@@ -49,11 +49,12 @@ echo "== 4/4 build the 15 Gazebo libraries in order =="
 for p in gz-cmake gz-utils gz-math gz-tools gz-plugin gz-common gz-msgs sdformat \
          gz-transport gz-fuel-tools gz-physics gz-rendering gz-sensors gz-gui gz-sim; do
   echo "---- $p ----"
-  cmake -S "ws/src/$p" -B "ws/build/$p" -DCMAKE_INSTALL_PREFIX="$PREFIX" \
-    -DCMAKE_PREFIX_PATH="$PREFIX" -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release \
-    -DSKIP_PYBIND11=ON -DSKIP_SWIG=ON
-  cmake --build "ws/build/$p" -j"$JOBS"
-  cmake --install "ws/build/$p"
+  # build and install from inside the build folder (gz-physics installs a link relative to it)
+  mkdir -p "ws/build/$p"
+  ( cd "ws/build/$p" && \
+    cmake "$SRC/ws/src/$p" -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX" \
+      -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DSKIP_PYBIND11=ON -DSKIP_SWIG=ON && \
+    make -j"$JOBS" && make install )
 done
 
 if ! grep -q gz-harmonic "$HOME/.bashrc"; then
