@@ -34,3 +34,14 @@ Custom airframe and tiltrotor become the later "bonus" part.
 ## Rebuilding from scratch
 `scripts/build_ardupilot_sitl.sh`, `scripts/build_gazebo_harmonic_opt.sh`, `scripts/build_ardupilot_gazebo_plugin.sh`, `scripts/build_mission_planner_linux.sh`, then `source test/env.sh`.
 Big builds are not in git; these scripts rebuild them.
+
+## Dec 17, 9 AM session
+- Plan doc re-centered on the commenter's ask: 9 chapters. 1-7 = build Gazebo, build SITL, connect them, first flight + running smoothly, Mission Planner, camera, change a value. 8-9 = bonus hexa and tiltrotor.
+- Tiltrotor now flies a full AUTO mission (VTOL takeoff, transition, 4 waypoints, VTOL land). Fixes are in make_tiltrotor.py and Q_TILT_MAX 30.
+- Camera works: iris_runway.sdf (iris_with_gimbal), needs `apt install gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools gstreamer1.0-plugins-bad`, then
+  `gz topic -t /world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image/enable_streaming -m gz.msgs.Boolean -p "data: 1"`
+  and view with `gst-launch-1.0 udpsrc port=5600 caps="application/x-rtp,media=video,clock-rate=90000,encoding-name=H264" ! rtph264depay ! h264parse ! avdec_h264 ! videoconvert ! autovideosink`.
+- Gimbal: add `ardupilot_gazebo/config/gazebo-iris-gimbal.parm` to --defaults, then DO_MOUNT_CONTROL pitch 0 / -45 / -90 works (test/fly_gimbal.py, results/gimbal_45_and_down.jpg).
+- Param names in Copter 4.7: ATC_ANGLE_MAX (degrees, not ANGLE_MAX), WP_SPD (m/s, not WPNAV_SPEED).
+- Value tests (results/param_tests.txt, test/params_run.sh): rate P 0.45 = hard shaking, roll to 74 deg, sinks to 2 m; 0.6 = flips on takeoff; 0.3 = barely visible. ATC_ANGLE_MAX 10 caps pitch at 10 deg. WP_SPD 15 vs 10 over a 150 m dash = 15 vs 10 m/s.
+- Still open: Mission Planner satellite map tiles are blocked on this machine; how the "Claude designs it" segment is shown; recording and edit.

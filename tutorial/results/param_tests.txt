@@ -1,0 +1,52 @@
+== p_base
+takeoff+hover: max|pitch|=0.0 rms_pitch=0.0 max|roll|=0.2 rms_roll=0.1 peak_speed=0.0 pos=(0.0,0.0,10.2)
+dash 40m north: max|pitch|=21.0 rms_pitch=9.7 max|roll|=0.2 rms_roll=0.1 peak_speed=9.7 pos=(40.0,0.0,10.0)
+ST PrecLand: Failsafe Measures
+land: max|pitch|=0.1 rms_pitch=0.0 max|roll|=0.2 rms_roll=0.1 peak_speed=0.0 pos=(40.0,0.0,7.3)
+== p_gain
+set ATC_RAT_PIT_P 0.6
+set ATC_RAT_RLL_P 0.6
+ST Potential Thrust Loss (3)
+ST Potential Thrust Loss (1)
+takeoff+hover: max|pitch|=11.6 rms_pitch=2.0 max|roll|=4.3 rms_roll=1.5 peak_speed=0.9 pos=(0.4,-0.0,0.3)
+ST Crash: Disarming: AngErr=35>30, Accel=0.3<3.0
+ST Disarming motors
+dash 40m north: max|pitch|=64.8 rms_pitch=61.1 max|roll|=3.8 rms_roll=0.4 peak_speed=0.9 pos=(1.9,0.0,0.2)
+land: max|pitch|=64.7 rms_pitch=64.7 max|roll|=0.0 rms_roll=0.0 peak_speed=0.0 pos=(1.9,0.0,0.2)
+== p_gain3
+set ATC_RAT_PIT_P 0.3
+set ATC_RAT_RLL_P 0.3
+takeoff+hover: max|pitch|=0.0 rms_pitch=0.0 max|roll|=0.6 rms_roll=0.2 peak_speed=0.0 pos=(0.0,0.0,10.2)
+dash 40m north: max|pitch|=20.5 rms_pitch=9.7 max|roll|=0.9 rms_roll=0.3 peak_speed=9.6 pos=(40.0,0.0,10.0)
+ST PrecLand: Failsafe Measures
+land: max|pitch|=0.1 rms_pitch=0.0 max|roll|=0.6 rms_roll=0.3 peak_speed=0.0 pos=(40.0,0.0,7.2)
+== p_gain45
+set ATC_RAT_PIT_P 0.45
+set ATC_RAT_RLL_P 0.45
+ST Potential Thrust Loss (4)
+ST Potential Thrust Loss (2)
+takeoff+hover: max|pitch|=0.9 rms_pitch=0.3 max|roll|=5.5 rms_roll=1.2 peak_speed=0.2 pos=(-0.0,0.0,4.8)
+ST Potential Thrust Loss (1)
+ST Potential Thrust Loss (3)
+dash north: max|pitch|=65.2 rms_pitch=16.1 max|roll|=74.1 rms_roll=11.4 peak_speed=9.6 pos=(40.3,-0.1,1.8)
+ST PrecLand: Failsafe Measures
+ST Potential Thrust Loss (3)
+ST Disarming motors
+land: max|pitch|=7.6 rms_pitch=2.3 max|roll|=4.6 rms_roll=1.5 peak_speed=0.5 pos=(40.0,-0.1,0.2)
+== p_angle
+set ATC_ANGLE_MAX 10
+takeoff+hover: max|pitch|=0.0 rms_pitch=0.0 max|roll|=0.2 rms_roll=0.1 peak_speed=0.0 pos=(0.0,0.0,10.2)
+dash 40m north: max|pitch|=10.2 rms_pitch=9.2 max|roll|=0.1 rms_roll=0.0 peak_speed=8.7 pos=(40.0,0.0,10.0)
+ST PrecLand: Failsafe Measures
+land: max|pitch|=4.0 rms_pitch=0.8 max|roll|=0.2 rms_roll=0.1 peak_speed=0.3 pos=(40.0,0.0,7.2)
+== p_spd10
+takeoff+hover: max|pitch|=0.0 rms_pitch=0.0 max|roll|=0.2 rms_roll=0.1 peak_speed=0.0 pos=(0.0,0.0,10.2)
+dash north: max|pitch|=19.2 rms_pitch=7.8 max|roll|=0.3 rms_roll=0.1 peak_speed=10.0 pos=(150.0,0.0,10.0)
+ST PrecLand: Failsafe Measures
+land: max|pitch|=0.1 rms_pitch=0.0 max|roll|=0.2 rms_roll=0.1 peak_speed=0.0 pos=(150.0,0.0,7.2)
+== p_spd15
+set WP_SPD 15
+takeoff+hover: max|pitch|=0.0 rms_pitch=0.0 max|roll|=0.2 rms_roll=0.1 peak_speed=0.0 pos=(0.0,0.0,10.2)
+dash north: max|pitch|=19.2 rms_pitch=9.8 max|roll|=0.4 rms_roll=0.1 peak_speed=15.0 pos=(150.0,0.0,10.0)
+ST PrecLand: Failsafe Measures
+land: max|pitch|=0.1 rms_pitch=0.0 max|roll|=0.2 rms_roll=0.1 peak_speed=0.0 pos=(150.0,0.0,7.1)
