@@ -1,0 +1,1 @@
+{"cols":88,"rows":24,"steps":[["type","cd ardupilot"],["type",". ~/.profile"],["type","./waf configure --board sitl"],["type","./waf copter"],["type","ls build/sitl/bin"]]}

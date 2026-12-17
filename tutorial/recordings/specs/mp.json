@@ -1,0 +1,8 @@
+{"cols":88,"rows":24,"steps":[
+["type","sudo apt update"],
+["type","sudo apt install -y dotnet-sdk-10.0 mono-devel rsync mono-runtime ca-certificates-mono libgdiplus fonts-dejavu-core libmono-system-windows-forms4.0-cil libmono-system-web-extensions4.0-cil libmono-system-management4.0-cil libmono-system-servicemodel4.0a-cil libmono-system-data-entity4.0-cil libmono-system-net-http4.0-cil libgl1 libgl1-mesa-dri"],
+["type","git clone --depth 1 https://github.com/ArduPilot/MissionPlanner.git"],
+["type","cd MissionPlanner"],
+["type","./Linux/build.sh"],
+["type","ls bin/linux"]
+]}

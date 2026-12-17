@@ -1,0 +1,9 @@
+{"cols":88,"rows":24,"steps":[
+["type","git clone --recurse-submodules -b Copter-4.7.3 https://github.com/ArduPilot/ardupilot.git"],
+["type","cd ardupilot"],
+["type","DO_AP_STM_ENV=0 Tools/environment_install/install-prereqs-ubuntu.sh -y"],
+["type",". ~/.profile"],
+["type","./waf configure --board sitl"],
+["type","./waf copter"],
+["type","ls build/sitl/bin"]
+]}
