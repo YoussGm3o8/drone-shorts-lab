@@ -42,7 +42,7 @@ cmake --install ogre-next/build
 echo "== 3/4 Gazebo Harmonic source =="
 [ -f collection-harmonic.yaml ] || curl -fsSLO https://raw.githubusercontent.com/gazebo-tooling/gazebodistro/master/collection-harmonic.yaml
 # vcstool reads the list of repos and clones each one at the right branch
-[ -x venv/bin/vcs ] || { python3 -m venv venv && venv/bin/pip install -q vcstool; }
+[ -x venv/bin/vcs ] || { python3 -m venv venv && venv/bin/pip install -q vcstool "setuptools<81"; }
 mkdir -p ws/src && [ -d ws/src/gz-sim ] || venv/bin/vcs import ws/src < collection-harmonic.yaml
 
 echo "== 4/4 build the 15 Gazebo libraries in order =="
