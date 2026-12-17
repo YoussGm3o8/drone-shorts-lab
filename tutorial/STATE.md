@@ -45,3 +45,4 @@ Big builds are not in git; these scripts rebuild them.
 - Param names in Copter 4.7: ATC_ANGLE_MAX (degrees, not ANGLE_MAX), WP_SPD (m/s, not WPNAV_SPEED).
 - Value tests (results/param_tests.txt, test/params_run.sh): rate P 0.45 = hard shaking, roll to 74 deg, sinks to 2 m; 0.6 = flips on takeoff; 0.3 = barely visible. ATC_ANGLE_MAX 10 caps pitch at 10 deg. WP_SPD 15 vs 10 over a 150 m dash = 15 vs 10 m/s.
 - Still open: Mission Planner satellite map tiles are blocked on this machine; how the "Claude designs it" segment is shown; recording and edit.
+- Map (Dec 17): every map tile server is blocked here, so the map comes from GitHub: NAIP 0.6 m photo of the UC Berkeley campus in opengeos/data. scripts/get_map_from_github.sh cuts it into Mission Planner's cache as the "Custom" map (gmapcache/TileDBv3/en/Custom/z/y/x.jpg). Tested: Mission Planner shows it. Use SITL --home 37.87319,-122.25939,90,0 (Memorial Glade).
