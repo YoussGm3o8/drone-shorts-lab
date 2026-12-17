@@ -1,0 +1,89 @@
+{
+ "marks": [
+  [
+   1.01,
+   "shell:rm -f /tmp/screenrec_t1.out /tmp/screenr"
+  ],
+  [
+   1.01,
+   "start"
+  ],
+  [
+   1.32,
+   "term:t1"
+  ],
+  [
+   1.66,
+   "cmd:t1:gz sim -r iris_runway.sdf"
+  ],
+  [
+   27.82,
+   "move:Gazebo Sim"
+  ],
+  [
+   33.82,
+   "gui_open"
+  ],
+  [
+   34.75,
+   "click:748,1046"
+  ],
+  [
+   34.75,
+   "point_rtf"
+  ],
+  [
+   45.1,
+   "term:t2"
+  ],
+  [
+   45.44,
+   "cmd:t2:gz topic -e -n 3 -t /world/iris_runway/stats | grep real_time_factor"
+  ],
+  [
+   48.55,
+   "done:t2"
+  ],
+  [
+   48.55,
+   "rtf_gui_number"
+  ],
+  [
+   54.66,
+   "key:t1:ctrl+c"
+  ],
+  [
+   60.66,
+   "gui_closed"
+  ],
+  [
+   60.99,
+   "cmd:t1:gz sim -s -r iris_runway.sdf"
+  ],
+  [
+   77.21,
+   "headless_running"
+  ],
+  [
+   77.58,
+   "cmd:t2:gz topic -e -n 3 -t /world/iris_runway/stats | grep real_time_factor"
+  ],
+  [
+   80.56,
+   "done:t2"
+  ],
+  [
+   80.56,
+   "rtf_headless_number"
+  ],
+  [
+   88.65,
+   "key:t1:ctrl+c"
+  ],
+  [
+   92.65,
+   "end"
+  ]
+ ],
+ "duration": 93.82
+}

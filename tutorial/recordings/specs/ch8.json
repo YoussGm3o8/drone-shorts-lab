@@ -1,0 +1,207 @@
+{
+ "display": ":9",
+ "steps": [
+  [
+   "shell",
+   "rm -rf /home/pilot/drone-shorts-lab/tutorial/models /home/pilot/ardupilot/eeprom.bin /tmp/screenrec_t1.out /tmp/screenrec_t2.out"
+  ],
+  [
+   "mark",
+   "start"
+  ],
+  [
+   "term",
+   "t1",
+   "66x18+1188+0",
+   12
+  ],
+  [
+   "type",
+   "t1",
+   "cd ~/drone-shorts-lab/tutorial"
+  ],
+  [
+   "type",
+   "t1",
+   "head -4 scripts/make_tiltrotor.py"
+  ],
+  [
+   "sleep",
+   6
+  ],
+  [
+   "mark",
+   "show_script"
+  ],
+  [
+   "type",
+   "t1",
+   "python3 scripts/make_tiltrotor.py"
+  ],
+  [
+   "type",
+   "t1",
+   "ls models/tiltrotor"
+  ],
+  [
+   "mark",
+   "model_made"
+  ],
+  [
+   "sleep",
+   4
+  ],
+  [
+   "type",
+   "t1",
+   "export GZ_SIM_RESOURCE_PATH=$PWD/models:$GZ_SIM_RESOURCE_PATH"
+  ],
+  [
+   "type",
+   "t1",
+   "gz sim -r worlds/tiltrotor_runway.sdf",
+   "nowait"
+  ],
+  [
+   "sleep",
+   25
+  ],
+  [
+   "move",
+   "Gazebo Sim",
+   "1180x1050+0+0"
+  ],
+  [
+   "sleep",
+   4
+  ],
+  [
+   "mark",
+   "gazebo_ready"
+  ],
+  [
+   "term",
+   "t2",
+   "66x24+1188+540",
+   12
+  ],
+  [
+   "type",
+   "t2",
+   "cd ~/ardupilot"
+  ],
+  [
+   "type",
+   "t2",
+   "sim_vehicle.py -v ArduPlane -f quadplane --model JSON --add-param-file=$HOME/drone-shorts-lab/tutorial/params/tiltrotor.parm",
+   "nowait"
+  ],
+  [
+   "waitfile",
+   "/tmp/screenrec_t2.out",
+   "IMU1 is using GPS",
+   300
+  ],
+  [
+   "sleep",
+   4
+  ],
+  [
+   "mark",
+   "sitl_ready"
+  ],
+  [
+   "term",
+   "t3",
+   "66x4+1188+428",
+   12
+  ],
+  [
+   "type",
+   "t3",
+   "cd ~/drone-shorts-lab/tutorial && ./scripts/chase_cam.sh tiltrotor -3 -2.2 0.8"
+  ],
+  [
+   "mark",
+   "chase_on"
+  ],
+  [
+   "sleep",
+   6
+  ],
+  [
+   "type",
+   "t2",
+   "wp load ../drone-shorts-lab/tutorial/missions/tiltrotor_square.txt",
+   "nowait"
+  ],
+  [
+   "waitfile",
+   "/tmp/screenrec_t2.out",
+   "Sent all",
+   40
+  ],
+  [
+   "mark",
+   "mission_loaded"
+  ],
+  [
+   "sleep",
+   3
+  ],
+  [
+   "type",
+   "t2",
+   "mode auto",
+   "nowait"
+  ],
+  [
+   "sleep",
+   3
+  ],
+  [
+   "type",
+   "t2",
+   "arm throttle",
+   "nowait"
+  ],
+  [
+   "mark",
+   "arm"
+  ],
+  [
+   "waitfile",
+   "/tmp/screenrec_t2.out",
+   "Transition",
+   240
+  ],
+  [
+   "mark",
+   "transition"
+  ],
+  [
+   "waitfile",
+   "/tmp/screenrec_t2.out",
+   "VTOLLand",
+   600
+  ],
+  [
+   "mark",
+   "vtol_land"
+  ],
+  [
+   "waitfile",
+   "/tmp/screenrec_t2.out",
+   "DISARMED",
+   400
+  ],
+  [
+   "sleep",
+   4
+  ],
+  [
+   "mark",
+   "end"
+  ]
+ ]
+}

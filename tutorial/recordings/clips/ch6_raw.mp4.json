@@ -1,0 +1,181 @@
+{
+ "marks": [
+  [
+   1.01,
+   "shell:rm -f /home/pilot/ardupilot/eeprom.bin /"
+  ],
+  [
+   1.01,
+   "start"
+  ],
+  [
+   1.33,
+   "term:t1"
+  ],
+  [
+   1.67,
+   "cmd:t1:gz sim -v4 -r iris_runway.sdf"
+  ],
+  [
+   27.92,
+   "move:Gazebo Sim"
+  ],
+  [
+   32.92,
+   "click:880,576"
+  ],
+  [
+   35.01,
+   "click:960,704"
+  ],
+  [
+   35.63,
+   "rawkey:Right"
+  ],
+  [
+   37.64,
+   "click:1020,703"
+  ],
+  [
+   40.64,
+   "gazebo_ready"
+  ],
+  [
+   40.97,
+   "term:t2"
+  ],
+  [
+   41.31,
+   "cmd:t2:cd ~/ardupilot"
+  ],
+  [
+   42.15,
+   "done:t2"
+  ],
+  [
+   42.48,
+   "cmd:t2:sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --add-param-file=$HOME/ardupilot_gazebo/config/gazebo-iris-gimbal.parm"
+  ],
+  [
+   51.65,
+   "seen:Connected to ArduPilot"
+  ],
+  [
+   133.78,
+   "seen:IMU1 is using GPS"
+  ],
+  [
+   133.78,
+   "sitl_ready"
+  ],
+  [
+   134.1,
+   "term:t3"
+  ],
+  [
+   134.44,
+   "cmd:t3:gz topic -t /world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image/enable_streaming -m gz.msgs.Boolean -p \"data: 1\""
+  ],
+  [
+   139.98,
+   "done:t3"
+  ],
+  [
+   139.98,
+   "streaming_on"
+  ],
+  [
+   140.32,
+   "cmd:t3:gst-launch-1.0 udpsrc port=5600 caps='application/x-rtp,media=video,clock-rate=90000,encoding-name=H264' ! rtph264depay ! avdec_h264 ! videoconvert ! autovideosink sync=false"
+  ],
+  [
+   153.99,
+   "move:OpenGL renderer"
+  ],
+  [
+   156.99,
+   "video_window"
+  ],
+  [
+   157.37,
+   "cmd:t2:rc 6 1500"
+  ],
+  [
+   159.9,
+   "cmd:t2:rc 8 1500"
+  ],
+  [
+   160.61,
+   "gimbal_centered"
+  ],
+  [
+   164.95,
+   "cmd:t2:mode guided"
+  ],
+  [
+   169.05,
+   "cmd:t2:arm throttle"
+  ],
+  [
+   170.32,
+   "seen:Arming motors"
+  ],
+  [
+   171.66,
+   "cmd:t2:takeoff 10"
+  ],
+  [
+   172.41,
+   "takeoff"
+  ],
+  [
+   197.76,
+   "cmd:t2:rc 7 1700"
+  ],
+  [
+   198.45,
+   "gimbal_level"
+  ],
+  [
+   210.79,
+   "cmd:t2:position 40 0 0"
+  ],
+  [
+   211.66,
+   "fly_forward"
+  ],
+  [
+   229.99,
+   "cmd:t2:rc 7 1300"
+  ],
+  [
+   230.69,
+   "gimbal_down"
+  ],
+  [
+   243.03,
+   "cmd:t2:rc 7 1500"
+  ],
+  [
+   243.73,
+   "gimbal_45"
+  ],
+  [
+   254.08,
+   "cmd:t2:mode land"
+  ],
+  [
+   254.78,
+   "land"
+  ],
+  [
+   310.37,
+   "seen:DISARMED"
+  ],
+  [
+   314.38,
+   "end"
+  ]
+ ],
+ "duration": 315.54
+}

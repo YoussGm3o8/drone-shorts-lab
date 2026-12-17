@@ -1,0 +1,77 @@
+{
+"duration": 31.32040000000004,
+"marks": [
+[
+0.8221,
+"cmd:git clone https://github.com/YoussGm3o8/drone-shorts-lab"
+],
+[
+4.2623,
+"enter"
+],
+[
+6.1566,
+"done"
+],
+[
+7.0569,
+"cmd:cd drone-shorts-lab/tutorial/scripts"
+],
+[
+9.541,
+"enter"
+],
+[
+9.5414,
+"done"
+],
+[
+10.4417,
+"cmd:head -6 build_gazebo_harmonic.sh"
+],
+[
+12.598,
+"enter"
+],
+[
+12.6007,
+"done"
+],
+[
+15.5012,
+"cmd:bash build_gazebo_harmonic.sh"
+],
+[
+17.4288,
+"enter"
+],
+[
+22.4288,
+"done"
+],
+[
+23.329100000000015,
+"cmd:source ~/.bashrc"
+],
+[
+24.58339999999996,
+"enter"
+],
+[
+24.59799999999993,
+"done"
+],
+[
+25.498199999999972,
+"cmd:gz sim --versions"
+],
+[
+26.83519999999996,
+"enter"
+],
+[
+26.919499999999946,
+"done"
+]
+]
+}

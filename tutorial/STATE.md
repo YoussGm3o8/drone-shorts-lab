@@ -46,3 +46,26 @@ Big builds are not in git; these scripts rebuild them.
 - Value tests (results/param_tests.txt, test/params_run.sh): rate P 0.45 = hard shaking, roll to 74 deg, sinks to 2 m; 0.6 = flips on takeoff; 0.3 = barely visible. ATC_ANGLE_MAX 10 caps pitch at 10 deg. WP_SPD 15 vs 10 over a 150 m dash = 15 vs 10 m/s.
 - Still open: Mission Planner satellite map tiles are blocked on this machine; how the "Claude designs it" segment is shown; recording and edit.
 - Map (Dec 17): every map tile server is blocked here, so the map comes from GitHub: NAIP 0.6 m photo of the UC Berkeley campus in opengeos/data. scripts/get_map_from_github.sh cuts it into Mission Planner's cache as the "Custom" map (gmapcache/TileDBv3/en/Custom/z/y/x.jpg). Tested: Mission Planner shows it. Use SITL --home 37.87319,-122.25939,90,0 (Memorial Glade).
+
+## Dec 17, afternoon: all chapters recorded
+Every clip is in `recordings/clips/`, and the step file that made it is in `recordings/specs/`.
+Re-record any chapter with `python3 tools/screenrec.py recordings/specs/chX.json out.mp4`. It needs an X display (Xvfb :9 + openbox here), xdotool and ffmpeg.
+The `.mp4.json` next to each clip lists the time of every typed command and mark. The edit and voiceover are timed from it.
+
+| Clip | What's on screen |
+|---|---|
+| ch1.mp4 | Gazebo source build (sped up) |
+| ch3.mp4 | Gazebo opens, iris on the runway |
+| ch4_raw.mp4 | sim_vehicle connects, takeoff 10, land |
+| ch4b_raw.mp4 | Running smoothly: the real-time factor, GUI about 12% vs headless `gz sim -s` about 50% on this 4-CPU VM with no GPU |
+| ch5_raw.mp4 | Mission Planner on Linux: connect UDP, plan a takeoff + 4 waypoints over Berkeley, write, Mission_Start, RTL |
+| ch6_raw.mp4 | Gimbal camera: enable_streaming, gst-launch window, gimbal level / down / 45 |
+| ch7_raw.mp4 | Parameters: WP_SPD 10 vs 3, WP_ACC 8 hard lean, ATC_ANGLE_MAX 10 cap, ATC_RAT_PIT/RLL_P 0.45 wobble |
+| ch8_raw.mp4 | Bonus tiltrotor: make_tiltrotor.py, Gazebo, ArduPlane quadplane, `wp load missions/tiltrotor_square.txt`, AUTO mission with VTOL takeoff, transition and VTOL landing |
+
+Lessons for re-recording:
+- Delete `~/ardupilot/eeprom.bin` before every take. SITL keeps the old mission and params in it.
+- Chase camera: `scripts/chase_cam.sh <model> <back> <side> <up>` (Gazebo /gui/track, FOLLOW_LOOK_AT). Run it once the vehicle is up. The right-click Follow in the GUI doesn't climb with the drone.
+- Gimbal camera: also send `rc 6 1500` and `rc 8 1500`, or the picture comes out rolled and turned.
+- Mission Planner on Linux: after the Takeoff altitude dialog, press Escape and click an empty spot in the waypoint grid, or map clicks won't add waypoints. Arm, then Mission_Start, within 10 s.
+- MAVProxy `position X Y Z` in GUIDED flies an offset in the drone's own frame. Handy for the parameter dashes.

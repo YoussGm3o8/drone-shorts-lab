@@ -1,0 +1,117 @@
+{
+ "marks": [
+  [
+   1.0,
+   "start"
+  ],
+  [
+   1.32,
+   "term:t1"
+  ],
+  [
+   1.66,
+   "cmd:t1:gz sim -v4 -r iris_runway.sdf"
+  ],
+  [
+   27.93,
+   "move:Gazebo Sim"
+  ],
+  [
+   31.93,
+   "gazebo_open"
+  ],
+  [
+   32.55,
+   "click:880,576"
+  ],
+  [
+   34.26,
+   "click:960,704"
+  ],
+  [
+   34.88,
+   "rawkey:Right"
+  ],
+  [
+   36.5,
+   "click:1020,703"
+  ],
+  [
+   39.5,
+   "camera_on_drone"
+  ],
+  [
+   39.87,
+   "term:t2"
+  ],
+  [
+   40.2,
+   "cmd:t2:cd ~/ardupilot"
+  ],
+  [
+   41.05,
+   "done:t2"
+  ],
+  [
+   41.39,
+   "cmd:t2:sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON"
+  ],
+  [
+   47.97,
+   "seen:Connected to ArduPilot"
+  ],
+  [
+   47.97,
+   "plugin_connected"
+  ],
+  [
+   112.55,
+   "seen:IMU1 is using GPS"
+  ],
+  [
+   116.55,
+   "gps_ready"
+  ],
+  [
+   116.9,
+   "cmd:t2:mode guided"
+  ],
+  [
+   120.99,
+   "cmd:t2:arm throttle"
+  ],
+  [
+   122.27,
+   "seen:Arming motors"
+  ],
+  [
+   123.61,
+   "cmd:t2:takeoff 10"
+  ],
+  [
+   124.35,
+   "takeoff"
+  ],
+  [
+   164.35,
+   "hover"
+  ],
+  [
+   164.69,
+   "cmd:t2:mode land"
+  ],
+  [
+   165.38,
+   "land"
+  ],
+  [
+   208.93,
+   "seen:DISARMED"
+  ],
+  [
+   212.93,
+   "end"
+  ]
+ ],
+ "duration": 214.1
+}

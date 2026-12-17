@@ -1,0 +1,237 @@
+{
+ "marks": [
+  [
+   1.01,
+   "shell:rm -f /home/pilot/ardupilot/eeprom.bin /"
+  ],
+  [
+   1.01,
+   "start"
+  ],
+  [
+   1.32,
+   "term:t1"
+  ],
+  [
+   1.66,
+   "cmd:t1:gz sim -v4 -r iris_runway.sdf"
+  ],
+  [
+   27.92,
+   "move:Gazebo Sim"
+  ],
+  [
+   31.92,
+   "gazebo_ready"
+  ],
+  [
+   32.23,
+   "term:t2"
+  ],
+  [
+   32.57,
+   "cmd:t2:cd ~/drone-shorts-lab/tutorial"
+  ],
+  [
+   33.9,
+   "done:t2"
+  ],
+  [
+   34.23,
+   "cmd:t2:cat scripts/chase_cam.sh"
+  ],
+  [
+   35.38,
+   "done:t2"
+  ],
+  [
+   39.73,
+   "cmd:t2:./scripts/chase_cam.sh"
+  ],
+  [
+   41.39,
+   "done:t2"
+  ],
+  [
+   41.39,
+   "side_camera"
+  ],
+  [
+   47.73,
+   "cmd:t2:clear"
+  ],
+  [
+   48.3,
+   "done:t2"
+  ],
+  [
+   48.3,
+   "follow_on"
+  ],
+  [
+   49.63,
+   "cmd:t2:cd ~/ardupilot"
+  ],
+  [
+   50.46,
+   "done:t2"
+  ],
+  [
+   50.79,
+   "cmd:t2:sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON"
+  ],
+  [
+   57.9,
+   "seen:Connected to ArduPilot"
+  ],
+  [
+   123.99,
+   "seen:IMU1 is using GPS"
+  ],
+  [
+   123.99,
+   "sitl_ready"
+  ],
+  [
+   124.33,
+   "cmd:t2:mode guided"
+  ],
+  [
+   128.43,
+   "cmd:t2:arm throttle"
+  ],
+  [
+   129.73,
+   "seen:Arming motors"
+  ],
+  [
+   131.07,
+   "cmd:t2:takeoff 10"
+  ],
+  [
+   131.79,
+   "takeoff"
+  ],
+  [
+   156.8,
+   "demo_speed"
+  ],
+  [
+   157.13,
+   "cmd:t2:position 60 0 0"
+  ],
+  [
+   158.04,
+   "dash_fast"
+  ],
+  [
+   178.39,
+   "cmd:t2:param set WP_SPD 3"
+  ],
+  [
+   179.35,
+   "wp_spd_3"
+  ],
+  [
+   181.69,
+   "cmd:t2:position 60 0 0"
+  ],
+  [
+   182.56,
+   "dash_slow"
+  ],
+  [
+   227.91,
+   "cmd:t2:param set WP_SPD 10"
+  ],
+  [
+   230.9,
+   "demo_lean"
+  ],
+  [
+   231.24,
+   "cmd:t2:param set WP_ACC 8"
+  ],
+  [
+   232.21,
+   "wp_acc_8"
+  ],
+  [
+   234.56,
+   "cmd:t2:position 60 0 0"
+  ],
+  [
+   235.43,
+   "dash_hard"
+  ],
+  [
+   253.77,
+   "cmd:t2:param set ATC_ANGLE_MAX 10"
+  ],
+  [
+   254.99,
+   "angle_max_10"
+  ],
+  [
+   257.33,
+   "cmd:t2:position 60 0 0"
+  ],
+  [
+   258.22,
+   "dash_capped"
+  ],
+  [
+   280.56,
+   "cmd:t2:param set ATC_ANGLE_MAX 30"
+  ],
+  [
+   283.63,
+   "cmd:t2:param set WP_ACC 2.5"
+  ],
+  [
+   287.65,
+   "demo_wobble"
+  ],
+  [
+   287.99,
+   "cmd:t2:param set ATC_RAT_PIT_P 0.45"
+  ],
+  [
+   291.11,
+   "cmd:t2:param set ATC_RAT_RLL_P 0.45"
+  ],
+  [
+   292.36,
+   "rate_p_045"
+  ],
+  [
+   312.7,
+   "cmd:t2:param set ATC_RAT_PIT_P 0.135"
+  ],
+  [
+   315.85,
+   "cmd:t2:param set ATC_RAT_RLL_P 0.135"
+  ],
+  [
+   317.14,
+   "rate_p_back"
+  ],
+  [
+   329.47,
+   "cmd:t2:mode land"
+  ],
+  [
+   330.16,
+   "land"
+  ],
+  [
+   373.73,
+   "seen:DISARMED"
+  ],
+  [
+   377.73,
+   "end"
+  ]
+ ],
+ "duration": 378.94
+}

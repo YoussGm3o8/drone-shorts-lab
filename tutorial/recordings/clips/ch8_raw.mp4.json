@@ -1,0 +1,165 @@
+{
+ "marks": [
+  [
+   1.01,
+   "shell:rm -rf /home/pilot/drone-shorts-lab/tuto"
+  ],
+  [
+   1.01,
+   "start"
+  ],
+  [
+   1.33,
+   "term:t1"
+  ],
+  [
+   1.66,
+   "cmd:t1:cd ~/drone-shorts-lab/tutorial"
+  ],
+  [
+   2.94,
+   "done:t1"
+  ],
+  [
+   3.28,
+   "cmd:t1:head -4 scripts/make_tiltrotor.py"
+  ],
+  [
+   4.65,
+   "done:t1"
+  ],
+  [
+   10.65,
+   "show_script"
+  ],
+  [
+   10.98,
+   "cmd:t1:python3 scripts/make_tiltrotor.py"
+  ],
+  [
+   12.64,
+   "done:t1"
+  ],
+  [
+   12.98,
+   "cmd:t1:ls models/tiltrotor"
+  ],
+  [
+   13.94,
+   "done:t1"
+  ],
+  [
+   13.94,
+   "model_made"
+  ],
+  [
+   18.28,
+   "cmd:t1:export GZ_SIM_RESOURCE_PATH=$PWD/models:$GZ_SIM_RESOURCE_PATH"
+  ],
+  [
+   20.44,
+   "done:t1"
+  ],
+  [
+   20.77,
+   "cmd:t1:gz sim -r worlds/tiltrotor_runway.sdf"
+  ],
+  [
+   47.26,
+   "move:Gazebo Sim"
+  ],
+  [
+   51.26,
+   "gazebo_ready"
+  ],
+  [
+   51.59,
+   "term:t2"
+  ],
+  [
+   51.92,
+   "cmd:t2:cd ~/ardupilot"
+  ],
+  [
+   52.77,
+   "done:t2"
+  ],
+  [
+   53.11,
+   "cmd:t2:sim_vehicle.py -v ArduPlane -f quadplane --model JSON --add-param-file=$HOME/drone-shorts-lab/tutorial/params/tiltrotor.parm"
+  ],
+  [
+   95.35,
+   "seen:IMU1 is using GPS"
+  ],
+  [
+   99.35,
+   "sitl_ready"
+  ],
+  [
+   99.69,
+   "term:t3"
+  ],
+  [
+   100.03,
+   "cmd:t3:cd ~/drone-shorts-lab/tutorial && ./scripts/chase_cam.sh tiltrotor -3 -2.2 0.8"
+  ],
+  [
+   103.45,
+   "done:t3"
+  ],
+  [
+   103.45,
+   "chase_on"
+  ],
+  [
+   109.8,
+   "cmd:t2:wp load ../drone-shorts-lab/tutorial/missions/tiltrotor_square.txt"
+  ],
+  [
+   112.7,
+   "seen:Sent all"
+  ],
+  [
+   112.7,
+   "mission_loaded"
+  ],
+  [
+   116.04,
+   "cmd:t2:mode auto"
+  ],
+  [
+   120.09,
+   "cmd:t2:arm throttle"
+  ],
+  [
+   120.88,
+   "arm"
+  ],
+  [
+   138.4,
+   "seen:Transition"
+  ],
+  [
+   138.4,
+   "transition"
+  ],
+  [
+   260.06,
+   "seen:VTOLLand"
+  ],
+  [
+   260.06,
+   "vtol_land"
+  ],
+  [
+   391.24,
+   "seen:DISARMED"
+  ],
+  [
+   395.24,
+   "end"
+  ]
+ ],
+ "duration": 396.36
+}

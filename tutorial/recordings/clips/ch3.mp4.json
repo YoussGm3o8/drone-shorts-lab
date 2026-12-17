@@ -1,0 +1,137 @@
+{
+"duration": 69.66159999999999,
+"marks": [
+[
+0.8174,
+"cmd:sudo apt install -y rapidjson-dev libopencv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-gl gstreamer1.0-tools"
+],
+[
+12.9612,
+"enter"
+],
+[
+17.961199999999998,
+"done"
+],
+[
+18.8613,
+"cmd:git clone https://github.com/ArduPilot/ardupilot_gazebo"
+],
+[
+22.4183,
+"enter"
+],
+[
+25.0663,
+"done"
+],
+[
+25.9666,
+"cmd:cd ardupilot_gazebo && mkdir build && cd build"
+],
+[
+29.0915,
+"enter"
+],
+[
+29.095,
+"done"
+],
+[
+29.9953,
+"cmd:export GZ_VERSION=harmonic"
+],
+[
+31.882499999999997,
+"enter"
+],
+[
+31.882899999999996,
+"done"
+],
+[
+32.783199999999994,
+"cmd:cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo"
+],
+[
+35.411199999999994,
+"enter"
+],
+[
+37.014700000000005,
+"done"
+],
+[
+37.915000000000006,
+"cmd:make -j4"
+],
+[
+38.768699999999995,
+"enter"
+],
+[
+43.768699999999995,
+"done"
+],
+[
+44.669,
+"cmd:ls *.so"
+],
+[
+45.392399999999995,
+"enter"
+],
+[
+45.3959,
+"done"
+],
+[
+46.296099999999996,
+"cmd:cd ~"
+],
+[
+46.881,
+"enter"
+],
+[
+46.8814,
+"done"
+],
+[
+47.781699999999994,
+"cmd:echo 'export GZ_SIM_SYSTEM_PLUGIN_PATH=$HOME/ardupilot_gazebo/build:$GZ_SIM_SYSTEM_PLUGIN_PATH' >> ~/.bashrc"
+],
+[
+54.46639999999999,
+"enter"
+],
+[
+54.4675,
+"done"
+],
+[
+55.3678,
+"cmd:echo 'export GZ_SIM_RESOURCE_PATH=$HOME/ardupilot_gazebo/models:$HOME/ardupilot_gazebo/worlds:$GZ_SIM_RESOURCE_PATH' >> ~/.bashrc"
+],
+[
+63.1185,
+"enter"
+],
+[
+63.1191,
+"done"
+],
+[
+64.01939999999999,
+"cmd:source ~/.bashrc"
+],
+[
+65.24669999999999,
+"enter"
+],
+[
+65.2607,
+"done"
+]
+]
+}

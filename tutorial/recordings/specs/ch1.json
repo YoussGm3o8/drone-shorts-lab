@@ -1,0 +1,9 @@
+{"cols":88,"rows":24,"cwd":"/home/pilot","steps":[
+ ["type","git clone https://github.com/YoussGm3o8/drone-shorts-lab"],
+ ["type","cd drone-shorts-lab/tutorial/scripts"],
+ ["type","head -6 build_gazebo_harmonic.sh"],
+ ["sleep",2.0],
+ ["type","bash build_gazebo_harmonic.sh"],
+ ["type","source ~/.bashrc"],
+ ["type","gz sim --versions"],
+ ["sleep",2.0]]}
