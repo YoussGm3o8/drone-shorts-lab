@@ -10,7 +10,7 @@ JOBS="$(nproc)"
 
 echo "== 1/4 build tools and libraries from Ubuntu =="
 sudo apt-get update
-sudo apt-get install -y build-essential cmake git pkg-config python3-vcstool \
+sudo apt-get install -y build-essential cmake git pkg-config python3-venv curl \
   libfreetype6-dev libfreeimage-dev libzzip-dev libxrandr-dev libxaw7-dev freeglut3-dev \
   libgl1-mesa-dev libegl1-mesa-dev libglu1-mesa-dev rapidjson-dev \
   libprotobuf-dev protobuf-compiler libprotoc-dev libzmq3-dev libsqlite3-dev libtinyxml2-dev \
@@ -41,7 +41,9 @@ cmake --install ogre-next/build
 
 echo "== 3/4 Gazebo Harmonic source =="
 [ -f collection-harmonic.yaml ] || curl -fsSLO https://raw.githubusercontent.com/gazebo-tooling/gazebodistro/master/collection-harmonic.yaml
-mkdir -p ws/src && [ -d ws/src/gz-sim ] || vcs import ws/src < collection-harmonic.yaml
+# vcstool reads the list of repos and clones each one at the right branch
+[ -x venv/bin/vcs ] || { python3 -m venv venv && venv/bin/pip install -q vcstool; }
+mkdir -p ws/src && [ -d ws/src/gz-sim ] || venv/bin/vcs import ws/src < collection-harmonic.yaml
 
 echo "== 4/4 build the 15 Gazebo libraries in order =="
 for p in gz-cmake gz-utils gz-math gz-tools gz-plugin gz-common gz-msgs sdformat \
