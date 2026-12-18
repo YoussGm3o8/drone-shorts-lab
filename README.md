@@ -7,6 +7,7 @@ Everything here is ArduPilot SITL flying in Gazebo Harmonic with real Gazebo phy
 | Folder | Shorts |
 |---|---|
 | [round6](round6) | Landing on a moving truck, fake GPS into a tree, head on with ADS-B avoidance, swinging load, THROW mode |
+| [round7](round7) | Goose strike, tug of war, payload drop, overloaded drone, barometer drift, backwards compass, lean race, hill, roof landing, power line |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 

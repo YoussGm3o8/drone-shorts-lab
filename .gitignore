@@ -5,3 +5,6 @@ models/
 plugin/build/
 __pycache__/
 *.pyc
+comp/
+round7/assets/sfx/
+**/plugin/build/
