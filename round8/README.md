@@ -9,13 +9,17 @@ Ten shorts, each on one real ArduPilot project or talk from DevCon 2026, flown i
 | 3 | Landing on a car at 110 km/h | DART: Isaac Tunney, John Bass, Prof. Alexis Lussier Desbiens, "High-Speed Landing Design" | `shorts/s03_dart.py` (v1: `s03_car.py`) | `fly.py car_dart dart / early / late` |
 | 4 | Two drones carry one beam | Leonard Hall, Freespace Operations, Follow mode work in ArduPilot 4.7 | `shorts/s04_lift.py` | `fly.py lift turn`, `fly.py lift turn_raw` |
 | 5 | VTOL landing on a moving ship | Phuc Nguyen, Youngjong Park, Marine Drone Tech, "Autonomous VTOL Ship Landing", with ArduPilot's `plane_ship_landing.lua` | `shorts/s05_ship.py` | `ship/fly_ship.py c` |
+| 6 | 25 drones fly home without colliding | Tamás Nepusz, Skybrush, collective return home | `shorts/s06_swarm.py` | `swarm/fly_swarm.py naive`, `swarm/fly_swarm.py crth` |
+| 7 | 12 drones follow one over a drone-to-drone mesh | Kwaku Richter (uOttawa MEng), ArduSwarm and AP_SwarmMesh, GSoC 2026 with ArduPilot, mentors Nate Mailhot and Asif Khan, PR #33881. Flown on his branch with his `swarm_follower.lua` | `shorts/s07_mesh.py` | `swarmnet/fly_mesh.py flood / noff / ff` |
 
-Shorts 6 to 10 (collective return home, ArduSwarm, side thrusters vs wind, plane aerobatics, adaptive control tiltrotor) are added here as they're made.
+Shorts 8 to 10 (side thrusters vs wind, plane aerobatics, adaptive control tiltrotor) are added here as they're made.
 
 ## What's in here
 
 - `fly.py` the copter flights, one function per scenario. `python fly.py <scenario> [variant]` writes `runs/<name>/` (poses.csv, mav_*.jsonl, events.json)
 - `ship/fly_ship.py` the ArduPlane ship landing: quadplane SITL physics, `SIM_SHIP`, the real applet, MDT-style throttle stages by RC override. `ship/ana.py` prints the track in the ship's frame
+- `swarm/` short 6: 25 SITL copters with a Skybrush-style collective return home (`fly_swarm.py`, `analyse.py`)
+- `swarmnet/` short 7: 13 copters on Kwaku Richter's AP_SwarmMesh SITL build. `fly_mesh.py` flies his leader-follower test, `sniff_mesh.py` records every mesh packet off the SITL multicast group, `analyze.py` reads both
 - `run_all.sh` the exact flight commands used
 - `scenarios/` Lua scripts and parameter files (`Flip_Mode.lua` is ArduPilot's own example, `show.lua` and `tricks.lua` are mine)
 - `shorts/` one script per short: plans the shots, renders, draws the explainers, composes the music, encodes. `python shorts/sNN.py` for the full video, `PREVIEW=f1,f2 python shorts/sNN.py check f1 f2` for a contact sheet
@@ -25,4 +29,4 @@ Shorts 6 to 10 (collective return home, ArduSwarm, side thrusters vs wind, plane
 
 Flight logs (`runs/`), renders and outputs are not in the repo because they're several GB. Re-run `run_all.sh` to get them.
 
-Simulation only. Nothing here has been flown on a real aircraft, and the team projects are recreated from their talks, papers and posts, not from their code, except where ArduPilot's own scripts are named.
+Simulation only. Nothing here has been flown on a real aircraft, and the team projects are recreated from their talks, papers and posts, not from their code, except where ArduPilot's own scripts are named. Short 7 is the exception: it runs Kwaku Richter's own branch and follower script.

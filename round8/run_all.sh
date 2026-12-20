@@ -12,3 +12,9 @@ python3 fly.py car_dart late        # short 3: levels too late
 python3 fly.py lift turn            # short 4: follower with shaping
 python3 fly.py lift turn_raw        # short 4: follower without shaping
 python3 ship/fly_ship.py c          # short 5: plane_ship_landing.lua on a 5 m/s ship
+python3 swarm/fly_swarm.py naive    # short 6: stock RTL for everyone
+python3 swarm/fly_swarm.py crth     # short 6: collective return home
+# short 7 needs ARDUPILOT_DIR pointing at a SITL build of kwakurichter/ardupilot_gsoc, branch feature/AP_SwarmMesh
+python3 swarmnet/fly_mesh.py flood  # every drone streams position and status: the mesh floods
+python3 swarmnet/fly_mesh.py noff   # quiet followers, velocity feed-forward switched off in the script
+python3 swarmnet/fly_mesh.py ff     # quiet followers, his swarm_follower.lua as written

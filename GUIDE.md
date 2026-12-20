@@ -39,6 +39,8 @@ Every flight is ArduPilot SITL. The scripts only send what a ground station or c
 - **Run the real thing when it exists.** Short 1 v2 flies its flips with ArduPilot's own `Flip_Mode.lua`. Short 5 lands on the ship with ArduPilot's own `plane_ship_landing.lua` applet, set up exactly like the autotest. A script I wrote myself is only for when the team's code isn't public (Andy's AutoAcro), and then I build it the way the talk describes.
 - **Use ArduPilot's own fault and world tools** where they exist: `SIM_SHIP_*`, `SIM_BARO_DRIFT`, `SIM_MAG1_ORIENT`, FOLLOW mode fed a GLOBAL_POSITION_INT, RC override for pilot input.
 - **Real physics in Gazebo** for anything mechanical: ropes (ball-jointed links), detachable joints for grabbing, joint friction and springs for landing legs, kinematic cars, pushes via ApplyLinkWrench.
+- **Build the author's branch when the code is public.** Short 7 builds Kwaku Richter's AP_SwarmMesh fork for SITL (`./waf configure --board sitl --no-submodule-update`, then `./waf copter`) and runs his own follower script on 12 copters. Sniffing the SITL multicast group (`swarmnet/sniff_mesh.py`) gives the real packets for the explainer, byte for byte.
+- Keep the failed setups as comparisons. My first short 7 run had every drone streaming, the SITL mesh flooded (195 packets/s against about 100/s each drone drains) and the followers froze. His own scale test already turns follower streams off for that reason, so that run became the "first try" shot.
 - Write the event times (status texts, mode changes, touchdowns) to `events.json` so the video script can cut on them instead of on hand-typed timestamps.
 
 ## 4. The airframes (ArduMorph)
@@ -82,7 +84,7 @@ Every short gets its own composed track in its own genre, matched to the topic a
 - Parts are General MIDI programs written note by note with mido, rendered with **FluidSynth** and the free **FluidR3_GM** soundfont (`apt install fluidsynth fluid-soundfont-gm`).
 - A few layers are synthesized in numpy on top: sub bass, riser, impact, reverse swell. Then a master bus (drive + limiter).
 - `Song.fit(drop_t, bars_before)` sets the tempo so the key moment lands exactly on a downbeat.
-- Round 8 genres: synthwave (flips, 110 bpm E minor), orchestral with celesta and pizzicato (iceberg, 100 bpm D minor), liquid drum and bass (car at 110 km/h, 174 bpm F minor), funk with clav, slap bass and brass (beam lift, 104 bpm E minor), sea shanty (ship landing, 104 bpm D minor).
+- Round 8 genres: synthwave (flips, 110 bpm E minor), orchestral with celesta and pizzicato (iceberg, 100 bpm D minor), liquid drum and bass (car at 110 km/h, 174 bpm F minor), funk with clav, slap bass and brass (beam lift, 104 bpm E minor), sea shanty (ship landing, 104 bpm D minor), deep house (swarm return home, 122 bpm A minor), chiptune electro (drone mesh, 140 bpm C minor: GM pads and drums plus numpy pulse-wave arps, lead and triangle bass, see `voice()` in `shorts/s07_mesh.py`).
 
 Pick the genre from the scene's feeling first. Arrange it per shot: quiet intro, drop on the hook, break under the explainer, a lift for the payoff.
 
@@ -110,9 +112,12 @@ Round 7 also used WAVs from a sound effect library. Those can't be redistributed
 - Each short needs its own music style and its own scenery.
 - Few sound effects, always synced to the picture.
 - The drone has to look good: check contact sheets before every full render.
+- Small drones vanish against trees and hills. Put the camera below the formation and look up so they sit against the sky, and keep it within about 10 m of the drone you're talking about.
 
 ## 11. Gotchas
 
+- If every render suddenly segfaults in `Ogre2RenderEngine::CreateRenderSystem`, the Xvfb display died. Start `Xvfb :99 -screen 0 1920x1080x24 +extension GLX` again.
+- Pass a custom ground with `Short(..., ground_xml=S.ground(...))`. Adding a second model named `ground` to the scene makes Gazebo refuse the world.
 - `ApplyLinkWrench` and `gz topic` from the CLI land about 0.4 s late. Send the command early.
 - A DetachableJoint to a static model silently turns off collisions. Joint to a heavy, collision-free, non-static anchor model instead.
 - The EKF lags too much for a contact-timed trigger. Read the true pose from Gazebo over UDP (the Director plugin streams it).
