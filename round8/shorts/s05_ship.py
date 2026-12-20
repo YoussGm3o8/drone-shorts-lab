@@ -184,9 +184,13 @@ def hull_mesh():
             a = i * n + j; b = i * n + j + 1; c = (i + 1) * n + j + 1; d = (i + 1) * n + j; F += [(a, d, c), (a, c, b)]
     m = trimesh.Trimesh(V, np.array(F), process=True)
     # transom: its own vertices (flat shaded, not smoothed into the sides) and wound to face aft (it was wound inward, so it was culled: see-through stern)
+    # the fan also needs its closing triangle across the deck line (missing before: a see-through triangle at the top of the stern),
+    # and it is two-sided (an inner copy 2 cm forward, wound the other way) so no camera angle can cull it
     s0 = np.array(secs[0]); cV = np.r_[s0, [s0.mean(0)]]; c0 = len(s0)
-    cap = trimesh.Trimesh(cV, np.array([(c0, j, j + 1) for j in range(n - 1)]), process=False)
-    return trimesh.util.concatenate([m, cap])
+    fan = [(c0, j, (j + 1) % c0) for j in range(c0)]
+    cap = trimesh.Trimesh(cV, np.array(fan), process=False)
+    cap_in = trimesh.Trimesh(cV + [0.02, 0, 0], np.array([(a, c, b) for a, b, c in fan]), process=False)
+    return trimesh.util.concatenate([m, cap, cap_in])
 def deck_mesh():
     V = []; F = []
     for i, x in enumerate(XS[:-1]):
@@ -264,6 +268,7 @@ _p0 = RD.ship_pos(np.array([T_TO]))[0]; PH_REF = math.atan2(_p0[1] - CC[1], _p0[
 NZ1, NZ2, NZ3 = look.noise(43, 2.0), look.noise(44, 1.8), look.noise(45, 1.6)
 def wake_foam(t):
     sp = RD.ship_pos(np.array([t]))[0]; ph_s = math.atan2(sp[1] - CC[1], sp[0] - CC[0])
+    yw = float(RD.ship_yaw(np.array([t]))[0]); cy, sy = math.cos(yw), math.sin(yw)
     def f(P):
         rel = P[:, :2] - CC; r = np.hypot(rel[:, 0], rel[:, 1]); ph = np.arctan2(rel[:, 1], rel[:, 0])
         sb = (((ph_s - ph) * _dirsign + math.pi) % (2 * math.pi) - math.pi) * PR      # metres behind the ship's origin (the pad)
@@ -274,10 +279,11 @@ def wake_foam(t):
         sst = s_ - 8.0; sbw = s_ + 50.0; ps = np.maximum(sst, 0); pb = np.maximum(sbw, 0)   # behind the stern / behind the bow
         # turbulent wake: a flat-topped band about the beam wide, spreading slowly, streaky along the track (noise stretched along it)
         ax = (((ph[near] - PH_REF) * _dirsign + math.pi) % (2 * math.pi) - math.pi) * PR   # along-track metres fixed in the water: foam stays put as the ship moves on
-        n1 = look.sample(NZ1, ax / 55.0, l_ / 4.0); n2 = look.sample(NZ2, ax / 14.0, l_ / 1.4); n3 = look.sample(NZ3, ax / 4.0 + t * 0.02, l_ / 0.6)
+        # lace, not parallel lines: only mildly stretched along the track
+        n1 = look.sample(NZ1, ax / 20.0, l_ / 8.0); n2 = look.sample(NZ2, ax / 6.0, l_ / 3.0); n3 = look.sample(NZ3, ax / 1.8 + t * 0.02, l_ / 1.1)
         tex = 0.5 * n1 + 0.35 * n2 + 0.25 * n3
-        w = (5.0 + 0.045 * ps) * (1 + 0.22 * n1 + 0.1 * n2)            # ragged edges, not a ruler-straight band
-        band = np.exp(-(np.abs(l_) / w) ** 3) * np.clip(sst / 1.5 + 1, 0, 1)
+        w = (6.8 + 0.04 * ps) * (1 + 0.16 * n1 + 0.08 * n2)            # starts a full beam wide (it is fed by the two hull-side strips), ragged edges
+        band = np.exp(-(np.abs(l_) / w) ** 3) * np.clip(sst / 3.0 + 1, 0, 1)
         dense = np.exp(-ps / 35.0)                                    # right behind the stern it's nearly solid foam
         thr = 0.15 + 0.9 * (1 - dense) + 0.004 * ps                   # further back only the streaks stay white
         core = band * np.clip((tex - thr + 1.0 * dense) * 1.6, 0, 0.92) * np.exp(-ps / 420)
@@ -288,11 +294,18 @@ def wake_foam(t):
         kel = np.exp(-(off / wk) ** 2) * np.exp(-pb / 150) * (sbw > 4) * brk * 0.4
         aer = np.maximum(aer, np.exp(-(off / (2.5 * wk)) ** 2) * np.exp(-pb / 200) * (sbw > 4) * 0.15)
         # bow wave pushed out along the hull sides, strongest at the bow
-        xs = -s_; hb = np.clip(np.interp(xs, [-8, 36, 50.5], [5.6, 6.0, 0.4]), 0, None)
-        sd = np.exp(-((np.abs(l_) - hb - 0.5) / (0.5 + 0.05 * np.clip(50 - xs, 0, 60))) ** 2) * ((xs > -8) & (xs < 51)) * (0.2 + 0.8 * np.clip((xs - 25) / 25, 0, 1))
-        side = sd * np.clip((n3 + 0.6) * 0.9, 0, 0.9)
+        # foam strip hugging both hull sides the whole length: thrown up at the bow, carried aft along the hull, and fed into the stern wake,
+        # so the white runs unbroken from bow to wake
+        # in the ship's own frame (the hull is straight; the circle the wake follows bends away from it by up to 2.5 m at the bow)
+        dx = P[near, 0] - sp[0]; dy = P[near, 1] - sp[1]
+        xs = dx * cy + dy * sy; lb = -dx * sy + dy * cy
+        hb = np.clip(np.interp(xs, [-8, 28, 40, 50.5], [6.0, 6.0, 5.0, 0.4]), 0, None)
+        sw = 0.9 + 0.035 * np.clip(50 - xs, 0, 70)                                  # widens as it runs aft
+        sd = np.exp(-(np.clip(np.abs(lb) - hb, 0, None) / sw) ** 2) * np.clip((51 - xs) / 1.5, 0, 1) * np.clip((xs + 22) / 14, 0, 1)
+        sd = sd * (0.6 + 0.4 * np.clip((xs - 25) / 25, 0, 1))
+        side = sd * np.clip(0.55 + 0.5 * n3 + 0.25 * n2, 0, 0.92)
         out[near] = np.clip(np.maximum(core, np.maximum(kel, side)), 0, 0.92)
-        aout = np.zeros(len(P)); aout[near] = np.clip(np.maximum(aer, sd * 0.4), 0, 0.85)
+        aout = np.zeros(len(P)); aout[near] = np.clip(np.maximum(aer, sd * 0.55), 0, 0.85)
         return out, aout
     return f
 SEAP = seapaint.Sea('ocean', body=(4, 26, 52), crest=(10, 52, 86), whitecaps=0.0, haze_d=2600, aer_col=(52, 128, 132))
