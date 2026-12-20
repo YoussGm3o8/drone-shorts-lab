@@ -127,7 +127,11 @@ def c5(ts):
 sh.add(Shot(seg(TSTOP, TSTOP + 0.8, 8), c5, name='crth'))
 # 6 everyone waits their turn: return home, same side view as the plain RTL (16 beats)
 T6 = (TSTOP + 0.8, LAND_C - 4.0)
-sh.add(Shot(seg(T6[0], T6[0] + 4.4, 6) + seg(T6[0] + 4.4, T6[1], 10), c2, name='crth'))
+def c6(ts):
+    n = len(ts); cam = kit.ease_path((40.0, -22.0, 9.0), (30.0, -26.0, 8.0), n)
+    f = np.clip((ts - (T6[0] + 6.0)) / (T6[1] - T6[0] - 6.0), 0, 1)[:, None]; f = f * f * (3 - 2 * f)
+    return cam, np.array([0.0, 9.0, 13.5]) * (1 - f) + np.array([0.0, 2.0, 4.0]) * f
+sh.add(Shot(seg(T6[0], T6[0] + 4.4, 6) + seg(T6[0] + 4.4, T6[1], 10), c6, name='crth'))
 # 7 touchdown on the grid, high and close, result card (8 beats)
 def c7(ts):
     n = len(ts); return kit.ease_path((7.0, -15.0, 13.0), (5.0, -12.0, 10.0), n), np.tile([0, 0.5, 0.0], (n, 1))
@@ -228,7 +232,8 @@ def draw(i, sh):
     if k == 6:
         a = fade_in(tl, 0.2, 0.3)
         tl6 = ts - TSTOP; waiting = int((tl6 < DELAY).sum())
-        SW.pill(v, f'{waiting} waiting their turn' if waiting else 'all on their way', 540, 300, SW.AMB if waiting else GRN, a, size=42)
+        landed = int((P[:, 2] < 0.3).sum())
+        SW.pill(v, f'{waiting} waiting their turn' if waiting else (f'{landed} of 25 landed' if landed else 'all on their way'), 540, 300, SW.AMB if waiting else GRN, a, size=42)
         SW.graph_min(v, 60, 1170, 960, 450, a * fade_in(tl, 1.0, 0.4), ts - TRIGC, GT_N, GD_N, GT_C, GD_C, tmax=34.0)
     if k == 7:
         a = fade_in(tl, 0.6, 0.3); SW.panel_result(v, tl - 0.6, a, len(CLOSE), DMIN_N, DMIN_C, NCLOSE_C)

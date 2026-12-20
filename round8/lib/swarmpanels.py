@@ -32,6 +32,7 @@ def glow(img, pts, cols, rad, core=0.35, k=1.0):
         R_ = int(3.2 * r) + 2; x0, x1 = int(u) - R_, int(u) + R_ + 1; y0, y1 = int(w_) - R_, int(w_) + R_ + 1
         if x1 < 0 or y1 < 0 or x0 >= Ww or y0 >= Hh: continue
         xs = np.arange(max(0, x0), min(Ww, x1)); ys = np.arange(max(0, y0), min(Hh, y1))
+        if len(xs) == 0 or len(ys) == 0: continue
         dx = xs[None, :] - u; dy = ys[:, None] - w_; d2 = dx * dx + dy * dy
         g = 0.55 * np.exp(-d2 / (2 * r * r)) + core * np.exp(-d2 / (2 * (0.22 * r) ** 2)) * 2.2
         c_ = np.asarray(c, np.float32)
