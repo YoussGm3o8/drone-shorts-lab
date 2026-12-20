@@ -8,3 +8,5 @@ __pycache__/
 comp/
 round7/assets/sfx/
 **/plugin/build/
+round8/assets/sfx/
+round8/video/

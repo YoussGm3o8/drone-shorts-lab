@@ -1,0 +1,132 @@
+# How these shorts are made
+
+This is the playbook behind the drone shorts in this repo: where every asset, sound and frame comes from, how the flights are run, and what I learned from feedback. It's meant as a starting point for the next batch. Round 8 (`round8/`) is the most complete example, so the file paths below point there.
+
+Everything in the videos is made from code. There's no stock footage, no stock music, no 3D models downloaded from the web, and no AI video generation. That keeps every frame honest (the drone really flew that path in ArduPilot SITL) and every asset free to publish.
+
+## 1. The pipeline at a glance
+
+```
+research the project  ->  fly it in SITL (+ Gazebo)  ->  log poses and MAVLink
+        ->  replay the log in a render-only Gazebo world (one camera per shot)
+        ->  paint the sky, haze, grade  ->  draw 2D explainers and captions on top
+        ->  compose the music to the cut, add a few synced sound effects  ->  mp4
+```
+
+One short = one script in `round8/shorts/sNN_name.py`. One flight = one function in `round8/fly.py` (or `round8/ship/fly_ship.py` for ArduPlane).
+
+## 2. Picking and researching a topic
+
+The shorts that land best explain one real ArduPilot project, show it working, and credit the people behind it.
+
+Where I found topics:
+- **ArduPilot DevCon program** (2026 was at Carleton, Ottawa): carleton.ca/utili/ardupilotdevcon2026. The talk titles and speakers are there, abstracts usually aren't.
+- **The talk's own material**: slides (Andy Piper publishes his at andyp1per.github.io/presentations), the team's blog (Marine Drone Tech posts their ship landing changes), and papers (the DART car landing is in J. Field Robotics, DOI 10.1002/rob.70069).
+- **News write-ups** for hardware projects (the Ice-Dart iceberg gear was covered by suasnews and IEEE Spectrum).
+- **ArduPilot's own source**, which is the best source of all for anything software. For the ship landing short I read `libraries/AP_Scripting/applets/plane_ship_landing.lua`, `libraries/SITL/SIM_Ship.cpp` and the `ShipLanding` test in `Tools/autotest/arduplane.py`, then used the real numbers (holdoff distance formula, throttle stage thresholds, beacon sysid 17 at 5 Hz) in the explainers.
+
+Rules I follow:
+- Credit by name, team and talk title on screen and in the description.
+- When something is my own model or an approximation (my sim leg physics, a push force standing in for reversed motors), say so in the description. Never present my recreation as the team's code.
+- Ask the person who knows. The Ice-Dart gear was first animated wrong (friction on the spines). The real mechanism is a servo squeezing a stack of metal washers to set the friction for the drone's weight, so it can land at 4 to 6 m/s without bouncing. Check the mechanism before animating it.
+
+## 3. Flying it for real
+
+Every flight is ArduPilot SITL. The scripts only send what a ground station or companion computer would.
+
+- **Copter shorts**: ArduCopter SITL + Gazebo Harmonic over the JSON interface (ardupilot_gazebo), in lockstep. `lib/sim.py` writes the world SDF, starts `gz sim` and SITL, and records every link pose to `runs/<name>/poses.csv`. `lib/mav.py` is a small pymavlink wrapper and logs MAVLink to `mav_*.jsonl`.
+- **Plane / VTOL shorts**: ArduPlane SITL with its built-in physics (`--model quadplane`), no Gazebo needed for the flight. `ship/fly_ship.py` logs everything to `log.jsonl` and the render reads it with `lib/shipdata.py`.
+- **Run the real thing when it exists.** Short 1 v2 flies its flips with ArduPilot's own `Flip_Mode.lua`. Short 5 lands on the ship with ArduPilot's own `plane_ship_landing.lua` applet, set up exactly like the autotest. A script I wrote myself is only for when the team's code isn't public (Andy's AutoAcro), and then I build it the way the talk describes.
+- **Use ArduPilot's own fault and world tools** where they exist: `SIM_SHIP_*`, `SIM_BARO_DRIFT`, `SIM_MAG1_ORIENT`, FOLLOW mode fed a GLOBAL_POSITION_INT, RC override for pilot input.
+- **Real physics in Gazebo** for anything mechanical: ropes (ball-jointed links), detachable joints for grabbing, joint friction and springs for landing legs, kinematic cars, pushes via ApplyLinkWrench.
+- Write the event times (status texts, mode changes, touchdowns) to `events.json` so the video script can cut on them instead of on hand-typed timestamps.
+
+## 4. The airframes (ArduMorph)
+
+The drones are [ArduMorph](https://github.com/YoussGm3o8/ardumorph) airframes (branch `build-fixes`):
+
+```
+python -m ardumorph.cli gazebo-export examples/<kind>.toml <out>     # Gazebo model
+python -m ardumorph.cli predict examples/<kind>.toml -o <out>         # predicted tune
+```
+
+`lib/am.py` copies an exported model into `models/`, sets its SITL port and starts SITL with the frame setup, the predicted tune and ArduMorph's onboard Lua adapter. So the flight physics are ArduMorph's.
+
+ArduMorph's own Gazebo visuals are grey boxes, so the render world swaps them for detailed meshes built in code from the same rotor layout:
+- `lib/looks.py`: carbon plates (shapely outlines extruded with trimesh), motor bells, battery, canopy, LEDs, props. A spinning prop is a translucent blur disc, a stopped one is the sharp blade mesh. `blade_yaw` lets a slow-mo shot show the blades actually turning, even backwards.
+- `lib/qplane.py`: the quadplane for short 5, lofted from the ArduMorph `quadplane.toml` numbers (2 m wing, booms at the lift prop positions, tractor cruise prop).
+- `lib/icegear.py`: the Ice-Dart leg (pivots, washer stack, servo lever, torsion spring, spines).
+
+**Check the looks before the full render.** `python lib/preview.py <kind> <style>` renders stills of an airframe, and `PREVIEW=86,260,467 python shorts/sNN.py check 86 260 467` renders just those frames into a contact sheet at `/tmp/contact.jpg`. Look at it every time you touch a model or a camera.
+
+## 5. Scenery and textures
+
+All in code, nothing downloaded:
+- Textures (grass, asphalt, ice, rock, ocean, deck, facades) are fractal noise images made with numpy + Pillow: `assets/gen/gentex.py`, `assets/gen/mow.py`, `scenery.make_tex`, and the ocean/foam/deck functions in `shorts/s05_ship.py`.
+- Meshes (ground, trees, hills, houses, birds, the tuna boat, the iceberg) are built with numpy/trimesh: `assets/gen/genmesh.py`, `assets/gen/birdmesh.py`, `lib/scenery.py`.
+- Each short gets its own setting and light: a farm field at noon, an Arctic iceberg, a drag strip, a container yard, open sea. `look.STYLES` holds the sky and light presets (day, morning, sunset, storm, ocean...).
+
+## 6. Rendering the frames
+
+`lib/kit.py` is the shot builder:
+- A `Short` is a list of `Shot`s. A shot is a slice of flight time (`segs=[(t0, t1, speed)]`, speed < 1 is slow motion) and a camera function (chase, orbit, fixed, rail, a camera in the ship's frame...).
+- All shots go through **one** Gazebo ogre2 render pass: the flight's poses are written to a replay file, and a tiny system plugin (`plugin/src/Director.cc`) plays them back while a 1080x1920 camera saves frames. Renders are cached by a hash of the cameras and poses.
+- The world has a magenta background. `lib/look.py` keys it out and paints a sky per camera (gradient, sun glow, clouds), hazes the ground by distance, then adds bloom, a grade, vignette and grain. A second mask pass of just the drone keeps the haze off it.
+- 2D overlays are drawn with cairo on top: trails, arrows, labels that track 3D points (`sh.proj`), panels and captions (Inter font).
+- The explainers are separate 2D animations driven by the flight log, not made-up curves: `lib/icepanels.py`, `lib/carpanels.py`, `lib/liftpanels.py`, and the ship panels. Whenever an on-screen number exists, it's read from the log.
+
+## 7. Music
+
+Every short gets its own composed track in its own genre, matched to the topic and the cut. `lib/music.py`:
+- Parts are General MIDI programs written note by note with mido, rendered with **FluidSynth** and the free **FluidR3_GM** soundfont (`apt install fluidsynth fluid-soundfont-gm`).
+- A few layers are synthesized in numpy on top: sub bass, riser, impact, reverse swell. Then a master bus (drive + limiter).
+- `Song.fit(drop_t, bars_before)` sets the tempo so the key moment lands exactly on a downbeat.
+- Round 8 genres: synthwave (flips, 110 bpm E minor), orchestral with celesta and pizzicato (iceberg, 100 bpm D minor), liquid drum and bass (car at 110 km/h, 174 bpm F minor), funk with clav, slap bass and brass (beam lift, 104 bpm E minor), sea shanty (ship landing, 104 bpm D minor).
+
+Pick the genre from the scene's feeling first. Arrange it per shot: quiet intro, drop on the hook, break under the explainer, a lift for the payoff.
+
+## 8. Sound effects
+
+The rule from feedback: **few sounds, each one tied to something you can see.** Too many effects that don't match the picture made earlier rounds feel cheap.
+
+In round 8 every effect is synthesized in `lib/comp.py`, so nothing needs a license:
+- `motor_audio(dur, rpm_fn)`: rotor hum whose pitch follows the logged throttle, so it rises on a punch-out and drops on a cut.
+- `thud`: a touchdown, placed on the exact frame of contact.
+- `whoosh`, `blip` (and `snap`, `zap` in `lib/fx.py`): only on a visible event (a fast pass, a label popping in, a latch closing).
+
+Round 7 also used WAVs from a sound effect library. Those can't be redistributed, so `assets/sfx/` is git-ignored. Drop your own WAVs with the same names in there if you want them.
+
+## 9. Mix, encode, publish
+
+- `sh.finish(mix, path)` writes the WAV and encodes H.264 with ffmpeg at 30 fps, 1080x1920.
+- Description: what the project is, who made it (names, team, talk), what in the video is real SITL and what is my approximation, and a link to this repo. YouTube descriptions can't contain angle brackets.
+
+## 10. Lessons from feedback (round 8)
+
+- Generic Gazebo flights are bland. Explaining **how** the project works with 3D models and 2D animations is what makes a short worth watching.
+- Run the actual Lua script or applet with real physics, not a lookalike.
+- Model the real mechanism (the washer stack, the reversed motors, the legs folding flat) and show it doing its job.
+- Each short needs its own music style and its own scenery.
+- Few sound effects, always synced to the picture.
+- The drone has to look good: check contact sheets before every full render.
+
+## 11. Gotchas
+
+- `ApplyLinkWrench` and `gz topic` from the CLI land about 0.4 s late. Send the command early.
+- A DetachableJoint to a static model silently turns off collisions. Joint to a heavy, collision-free, non-static anchor model instead.
+- The EKF lags too much for a contact-timed trigger. Read the true pose from Gazebo over UDP (the Director plugin streams it).
+- In `lib/mav.py`, check the type masks when you send yaw. A wrong bit silently ignores yaw.
+- Gazebo refuses colour values above 1.0 in a material and then renders nothing. If a render returns zero frames, read `renders/<name>/gz.log`.
+- Recent scipy wants single-axis `Rotation.from_euler('z', a)` angles shaped `(N, 1)`.
+- ArduPilot 4.7 renamed the WPNAV speed params to `WP_SPD`, `WP_SPD_UP`, `WP_SPD_DN`, `WP_ACC`, in m/s.
+- If the Gazebo apt server is unreachable, build Gazebo Harmonic from source with vcstool (see `tutorial/`).
+
+## 12. Setup
+
+Gazebo Harmonic, ArduPilot built for SITL (`./waf copter` and `./waf plane`, set `ARDUPILOT_DIR`), ardupilot_gazebo built (`ARDUPILOT_GAZEBO_DIR`), the Director plugin built (`cd round8/plugin && mkdir build && cd build && cmake .. && make`), and Python 3 with:
+
+```
+pymavlink numpy scipy lxml trimesh shapely pillow pycairo mido
+```
+
+plus `ffmpeg`, `fluidsynth` + `fluid-soundfont-gm`, the Inter font, and an X display (`Xvfb :99`) because this OGRE build renders through GLX. ArduMorph exports go in `AM_OUT`. Then see `round8/README.md` and `round8/run_all.sh`.
