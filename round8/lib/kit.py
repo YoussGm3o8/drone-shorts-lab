@@ -121,6 +121,9 @@ class Vec:
 def _key(w, n, ents):
     """cache key over the world, the frame count, the cameras and every pose."""
     h = hashlib.md5((w + str(n)).encode())
+    import re, os
+    for u in sorted(set(re.findall(r'<uri>([^<]+)</uri>', w))):     # mesh and texture files: a changed mesh must re-render even if its path didn't change
+        if os.path.isfile(u): h.update(open(u, 'rb').read())
     for k in sorted(ents):
         P, Q = ents[k]; h.update(k.encode()); h.update(np.round(np.asarray(P, float), 4).tobytes()); h.update(np.round(np.asarray(Q, float), 4).tobytes())
     return h.hexdigest()

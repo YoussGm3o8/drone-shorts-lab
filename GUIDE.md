@@ -122,6 +122,8 @@ Round 7 also used WAVs from a sound effect library. Those can't be redistributed
 - ArduPilot 4.7 renamed the WPNAV speed params to `WP_SPD`, `WP_SPD_UP`, `WP_SPD_DN`, `WP_ACC`, in m/s.
 - If the Gazebo apt server is unreachable, build Gazebo Harmonic from source with vcstool (see `tutorial/`).
 - Saved camera frames can land one replay step off the pose you asked for. `kit._preview` repeats each pose three times and keeps the middle frame; in the full render, check a frame at each cut.
+- Renders are cached by a hash of the world, the cameras and the poses. That hash now also covers the mesh files the world points to; before that, a changed mesh at the same path quietly reused the old frames.
+- Gazebo culls back faces. A cap or panel wound the wrong way is invisible from the side you look at (short 5's transom made the stern see-through). Check the face normals point outward, and give a flat cap its own vertices so it isn't smooth-shaded into the sides.
 - A rounded box with a stroke keeps its outline visible at zero alpha unless the stroke alpha follows the fill (fixed in `Vec.rrect`). Skip drawing anything whose fade is 0.
 
 ## 12. Setup
