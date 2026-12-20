@@ -62,7 +62,8 @@ ArduMorph's own Gazebo visuals are grey boxes, so the render world swaps them fo
 ## 5. Scenery and textures
 
 All in code, nothing downloaded:
-- Textures (grass, asphalt, ice, rock, ocean, deck, facades) are fractal noise images made with numpy + Pillow: `assets/gen/gentex.py`, `assets/gen/mow.py`, `scenery.make_tex`, and the ocean/foam/deck functions in `shorts/s05_ship.py`.
+- Textures (grass, asphalt, ice, rock, deck, facades) are fractal noise images made with numpy + Pillow: `assets/gen/gentex.py`, `assets/gen/mow.py`, `scenery.make_tex`, and the deck function in `shorts/s05_ship.py`.
+- **Open water is painted per pixel, not textured.** A tiled ocean texture repeats and grey wake meshes look like stripes. In the ship short the sea is a magenta emissive plane that gets keyed like the sky, and `lib/seapaint.py` paints every sea pixel from its own ray: five drifting noise octaves for the waves (each faded out when it gets smaller than a pixel, so far water doesn't alias), normals, a Fresnel reflection of the painted sky, a sun glint, crest colour and a few whitecaps. Pass it to `sh.base(i, ground_z=SEA, ground_fn=...)`. Foam is a function of the sea point too: the wake in `s05_ship.py` measures how far each point is behind the ship along its real logged track (a circle fitted to the SIM_SHIP positions) and how far off it, so the wake, the Kelvin arms and the prop wash curve with the turn.
 - Meshes (ground, trees, hills, houses, birds, the tuna boat, the iceberg) are built with numpy/trimesh: `assets/gen/genmesh.py`, `assets/gen/birdmesh.py`, `lib/scenery.py`.
 - Each short gets its own setting and light: a farm field at noon, an Arctic iceberg, a drag strip, a container yard, open sea. `look.STYLES` holds the sky and light presets (day, morning, sunset, storm, ocean...).
 
@@ -120,6 +121,8 @@ Round 7 also used WAVs from a sound effect library. Those can't be redistributed
 - Recent scipy wants single-axis `Rotation.from_euler('z', a)` angles shaped `(N, 1)`.
 - ArduPilot 4.7 renamed the WPNAV speed params to `WP_SPD`, `WP_SPD_UP`, `WP_SPD_DN`, `WP_ACC`, in m/s.
 - If the Gazebo apt server is unreachable, build Gazebo Harmonic from source with vcstool (see `tutorial/`).
+- Saved camera frames can land one replay step off the pose you asked for. `kit._preview` repeats each pose three times and keeps the middle frame; in the full render, check a frame at each cut.
+- A rounded box with a stroke keeps its outline visible at zero alpha unless the stroke alpha follows the fill (fixed in `Vec.rrect`). Skip drawing anything whose fade is 0.
 
 ## 12. Setup
 

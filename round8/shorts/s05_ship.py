@@ -9,7 +9,7 @@ import numpy as np
 import trimesh
 from trimesh import creation as TC
 from scipy.spatial.transform import Rotation as Rot
-import render as R, kit, look, scenery as S, music as Mu, comp as C, sim, qplane, shipdata as D
+import render as R, kit, look, scenery as S, music as Mu, comp as C, sim, qplane, shipdata as D, seapaint
 from kit import Shot, Vec, window, fade_in
 from sim import mat
 
@@ -48,12 +48,12 @@ def shipcam(ts, cam_l, tgt_l):
     return to_world(ts, cam_l), to_world(ts, tgt_l)
 def ep(a, b, n): return kit.ease_path(a, b, n)
 # 0 hook: on the pad's edge looking aft. The plane comes in behind the ship, brakes and hangs over the deck (10 beats)
-H0a, H0b = T_P1 - 3.5, T_DESC + 2.5
+H0a, H0b = T_P1 - 1.0, T_P2 + 2.5
 def c0(ts):
-    n = len(ts); cam = ep((4.4, 3.2, 2.0), (4.0, 2.6, 2.4), n)
-    cw = to_world(ts, cam); p = PP(ts, 9)
-    tgt = to_world(ts, np.array([-12.0, 0, 6.0])) * 0.55 + p * 0.45
-    return cw, kit.smooth(tgt, 15)
+    """chase in over the wake: behind and above the plane, in the ship's frame, the stern and pad ahead of it."""
+    loc = kit.smooth(RD.in_ship(ts), 9); loc[:, 2] = np.maximum(loc[:, 2], 0) + QP.GEAR
+    cam = loc + np.array([-11.0, -3.2, 3.4]); tgt = loc * 0.7 + np.array([6.0, 0.0, 1.0]) * 0.3
+    return to_world(ts, kit.smooth(cam, 15)), to_world(ts, kit.smooth(tgt, 15))
 sh.add(Shot(seg(H0a, H0b, 10), c0))
 # 1 takeoff from the moving deck, low at the stern quarter (10 beats)
 def c1(ts):
@@ -64,22 +64,24 @@ sh.add(Shot(seg(T_TO - 1.0, T_TO + 14.0, 10), c1))
 # 2 panel A background: wide, the climb and the transition to forward flight above the ship (14 beats)
 def c2(ts):
     n = len(ts); cam = ep((-60.0, -70.0, 22.0), (-40.0, -95.0, 40.0), n)
-    tg = to_world(ts, np.array([10.0, 0, 0])) * 0.55 + PP(ts, 15) * 0.45
+    tg = to_world(ts, np.array([8.0, 0, 3.0]))
     return to_world(ts, cam), kit.smooth(tg, 25)
 sh.add(Shot(seg(T_TO + 14.0, T_TRD + 10.0, 14), c2))
 # 3 the job and the trip home, high and wide: the plane leaves, the ship keeps going (10 beats)
 T3a, T3b = T_TRD + 10.0, T_RTL + 32.0
 def c3(ts):
-    n = len(ts); s = np.linspace(0, 1, n)[:, None]
-    cam = np.array([180.0, -380.0, 330.0]) + s * np.array([60.0, 40.0, 10.0])
-    tgt = np.array([160.0, 220.0, 0.0]) + s * np.array([60.0, 40.0, 0])
-    return cam, tgt
+    """chase off the left wing, the ship small on the sea below."""
+    n = len(ts); p = PP(ts, 3); v = kit.smooth(RD.vel(ts), 61); v[:, 2] = 0; u = v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-6)
+    u = kit.smooth(u, 31); u /= np.linalg.norm(u, axis=1, keepdims=True) + 1e-9
+    side = np.c_[-u[:, 1], u[:, 0], np.zeros(n)]
+    return p - u * 8 + side * 4.5 + np.array([0, 0, 2.2]), p + u * 3 - np.array([0, 0, 1.2])
 sh.add(Shot(seg(T3a, T3b, 10), c3))
 # 4 panel B background: high above the ship, the holdoff loops behind it (14 beats)
 T4a, T4b = T3b, T_MID
 def c4(ts):
-    n = len(ts); cam = ep((-150.0, -260.0, 320.0), (-130.0, -250.0, 300.0), n)
-    return to_world(ts, cam), to_world(ts, np.array([-150.0, -40.0, 0.0]))
+    """high behind the holdoff loops, looking up the track at the ship: the plane circles at the holdoff point."""
+    n = len(ts); cam = ep((-470.0, -150.0, 290.0), (-450.0, -140.0, 275.0), n)
+    return to_world(ts, cam), to_world(ts, np.array([-110.0, -50.0, 0.0]))
 sh.add(Shot(seg(T4a, T4b, 14), c4))
 # 5 panel C background: chase the descending holdoff loop, ship in view (12 beats)
 def c5(ts):
@@ -92,8 +94,8 @@ sh.add(Shot(seg(T_MID, T_LOW + 16.0, 12), c5))
 T6a, T6b = T_APP - 3.0, T_P1 - 1.0
 def c6(ts):
     n = len(ts); p = PP(ts, 21); v = kit.smooth(RD.vel(ts), 31); v[:, 2] = 0; u = v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-6)
-    cam = p - u * 22 + np.array([0, 0, 7.0]) + np.c_[-u[:, 1], u[:, 0], np.zeros(n)] * 6
-    tgt = p * 0.7 + to_world(ts, np.array([0.0, 0, 0])) * 0.3
+    cam = p - u * 7 + np.array([0, 0, 2.4]) + np.c_[-u[:, 1], u[:, 0], np.zeros(n)] * 2.2
+    tgt = p * 0.93 + to_world(ts, np.array([0.0, 0, 0])) * 0.07
     return kit.smooth(cam, 31), kit.smooth(tgt, 21)
 sh.add(Shot(seg(T6a, T6b, 12), c6))
 # 7 panel D background: side view from the ship's rail, it hovers over the pad and comes down with the deck (10 beats)
@@ -105,8 +107,8 @@ sh.add(Shot(seg(T_DESC, T_FINAL + 2.0, 10), c7))
 T8a, T8b = T_TD - 2.0, T_TD + 14.0
 def c8(ts):
     n = len(ts); s = np.linspace(0, 1, n); a = np.radians(200 + 70 * (s * s * (3 - 2 * s)))
-    cam = np.c_[6 + 26 * np.cos(a), 26 * np.sin(a), 5.0 + 6 * s]
-    return to_world(ts, cam), to_world(ts, np.array([1.0, 0, 1.0]))
+    cam = np.c_[2 + 13 * np.cos(a), 13 * np.sin(a), 3.2 + 3.5 * s]
+    return to_world(ts, cam), to_world(ts, np.array([-0.5, 0, 0.6]))
 sh.add(Shot(seg(T8a, T8b, 10), c8))
 print('starts', sh.starts()); print('frames', sh.n, 'secs', round(sh.n / 30, 1))
 
@@ -249,42 +251,38 @@ for s_ in (1, -1):
         bt.append(trimesh.Trimesh(V, [(0, 1, 2), (0, 2, 3)] if s_ > 0 else [(0, 2, 1), (0, 3, 2)], process=False))
 ship_vis += vis('boot', exp('ship_boot', bt), mat((0.75, 0.12, 0.1), rough=0.5))
 
-# wake in the ship frame: the ship turns right on a 500 m radius, so its past track curves to starboard (-y)
-PR = 500.0
-def arc_ribbon(L, w0, w1, z, x0=-7.5, n=60):
-    V = []; F = []; UV = []
-    for k, s_ in enumerate(np.linspace(0, L, n)):
-        th = (s_) / PR; cx = x0 - PR * math.sin(th); cy = -PR * (1 - math.cos(th)); nx, ny = math.sin(th) * 0 - (-math.sin(th)) * 0, 0
-        tdir = np.array([-math.cos(th), -math.sin(th)]); nrm = np.array([-tdir[1], tdir[0]])
-        w = w0 + (w1 - w0) * (s_ / L) ** 0.6
-        for sgn in (1, -1): V.append((cx + nrm[0] * w / 2 * sgn, cy + nrm[1] * w / 2 * sgn, z)); UV.append(((sgn + 1) / 2, s_ / 30.0))
-    for k in range(n - 1):
-        a = 2 * k; F += [(a, a + 2, a + 3), (a, a + 3, a + 1)]
-    m = trimesh.Trimesh(np.array(V), np.array(F), process=False); m.visual = trimesh.visual.TextureVisuals(uv=np.array(UV)); return m
-def kelvin(sign, L=220, z=SEA + 0.06):
-    """one arm of the bow wave V (19.5 deg), as a thin foam strip."""
-    a = math.radians(19.5); V = []; F = []; UV = []
-    for k, s_ in enumerate(np.linspace(0, L, 30)):
-        x = 49 - s_ * math.cos(a); y = sign * (1.0 + s_ * math.sin(a)); w = 1.0 + s_ * 0.05
-        V += [(x, y, z), (x - w * math.sin(a) * 0.3, y + sign * w, z)]; UV += [(0, s_ / 20), (1, s_ / 20)]
-    for k in range(29):
-        q = 2 * k; F += [(q, q + 2, q + 3), (q, q + 3, q + 1)] if sign < 0 else [(q, q + 3, q + 2), (q, q + 1, q + 3)]
-    m = trimesh.Trimesh(np.array(V), np.array(F), process=False); m.visual = trimesh.visual.TextureVisuals(uv=np.array(UV)); return m
-foam = make_foam_tex()
-wake_vis = (vis('w0', exp('wake_core', [arc_ribbon(170, 9, 26, SEA + 0.05)]), tmat(foam, (1, 1, 1), 0.6, 0.25), cast=False)
-            + vis('w1', exp('wake_wide', [arc_ribbon(420, 16, 70, SEA + 0.03)]), tmat(foam, (1, 1, 1), 0.7, 0.72), cast=False)
-            + vis('k', exp('wake_kelvin', [kelvin(1), kelvin(-1)]), tmat(foam, (1, 1, 1), 0.7, 0.55), cast=False))
-bow = []
-for s_ in (1, -1):
-    xx = np.linspace(30, 50.5, 16)
-    V = [];  F = []; UV = []
-    for k, x in enumerate(xx):
-        y = s_ * (float(half_b(x)) * 0.93 + 0.05); w = 0.4 + (50.5 - x) * 0.12
-        V += [(x, y, SEA + 0.07), (x, y + s_ * w, SEA + 0.07)]; UV += [(0, x / 6), (1, x / 6)]
-    for k in range(len(xx) - 1):
-        q = 2 * k; F += [(q, q + 3, q + 2), (q, q + 1, q + 3)] if s_ > 0 else [(q, q + 2, q + 3), (q, q + 3, q + 1)]
-    m = trimesh.Trimesh(np.array(V), np.array(F), process=False); m.visual = trimesh.visual.TextureVisuals(uv=np.array(UV)); bow.append(m)
-wake_vis += vis('bow', exp('wake_bow', bow), tmat(foam, (1, 1, 1), 0.6, 0.15), cast=False)
+# The sea and the wakes are painted per pixel (lib/seapaint.py): the sea plane renders as pure magenta and is keyed.
+# Wake foam lives in the water: for each sea point, how far behind the ship it is along the ship's real circular track
+# (circle fitted to the logged SIM_SHIP positions) and how far off the track.
+_sp = RD.ship_pos(np.linspace(RD.t0 if hasattr(RD, 't0') else T_BEACON, T_DONE, 400))
+_A = np.c_[2 * _sp, np.ones(len(_sp))]; _c = np.linalg.lstsq(_A, (_sp ** 2).sum(1), rcond=None)[0]
+CC = _c[:2]; PR = float(np.sqrt(_c[2] + CC @ CC))
+print('ship circle centre', CC.round(1), 'radius', round(PR, 1))
+_dirsign = np.sign(np.cross(np.r_[_sp[10] - CC, 0], np.r_[_sp[60] - CC, 0])[2])   # +1 ccw, -1 cw
+def wake_foam(t):
+    sp = RD.ship_pos(np.array([t]))[0]; ph_s = math.atan2(sp[1] - CC[1], sp[0] - CC[0])
+    def f(P):
+        rel = P[:, :2] - CC; r = np.hypot(rel[:, 0], rel[:, 1]); ph = np.arctan2(rel[:, 1], rel[:, 0])
+        sb = (((ph_s - ph) * _dirsign + math.pi) % (2 * math.pi) - math.pi) * PR      # metres behind the ship's origin (the pad)
+        lat = (r - PR) * (-_dirsign)                                                   # + is to port
+        out = np.zeros(len(P)); near = (sb > -60) & (sb < 900) & (np.abs(lat) < 400)
+        if not near.any(): return out
+        s_ = sb[near]; l_ = lat[near]; x_, y_ = P[near, 0], P[near, 1]
+        sst = s_ - 8.0; sbw = s_ + 50.0                                                # behind the stern / behind the bow
+        w = 5.0 + 0.04 * np.maximum(sst, 0)
+        core = np.exp(-(l_ / w) ** 2) * np.exp(-np.maximum(sst, 0) / 240) * np.clip(sst / 2 + 1, 0, 1) * 0.95
+        core += np.exp(-(l_ / 3.5) ** 2) * np.exp(-np.maximum(sst, 0) / 25) * np.clip(sst / 2 + 1, 0, 1) * 0.3   # prop wash
+        off = np.abs(l_) - np.maximum(sbw, 0) * 0.354
+        kel = np.exp(-(off / (1.0 + 0.03 * np.maximum(sbw, 0))) ** 2) * np.exp(-np.maximum(sbw, 0) / 260) * (sbw > 0) * 0.7
+        xs = -s_; hb = np.clip(np.interp(xs, [-8, 36, 50.5], [5.6, 6.0, 0.4]), 0, None)
+        side = np.exp(-((np.abs(l_) - hb - 0.6) / (0.7 + 0.08 * np.clip(50 - xs, 0, 60))) ** 2) * ((xs > -8) & (xs < 51)) * (0.25 + 0.75 * np.clip((xs - 25) / 25, 0, 1))
+        fm = core + kel + side
+        n1 = look.sample(look.noise(41, 2.6), x_ / 90.0, y_ / 90.0); n2 = look.sample(look.noise(42, 2.6), x_ / 31.0, y_ / 31.0)
+        brk = np.clip(0.62 + 0.25 * n1 + 0.22 * n2, 0, 1.15)
+        out[near] = np.clip(fm * brk, 0, 1) ** 1.2
+        return out
+    return f
+SEAP = seapaint.Sea('ocean', body=(4, 26, 52), crest=(10, 52, 86), whitecaps=0.12, haze_d=2600)
 scene = ''
 # two other boats far off, for scale and depth
 for k, (x_, y_, yw) in enumerate(((-420.0, 760.0, 0.4), (980.0, 860.0, 2.6), (1250.0, -260.0, 1.2))):
@@ -292,10 +290,12 @@ for k, (x_, y_, yw) in enumerate(((-420.0, 760.0, 0.4), (980.0, 860.0, 2.6), (12
     scene += static(f'boat{k}', vis('h', exp(f'boat{k}_h', [m1]), mat([(0.55, 0.12, 0.1), (0.1, 0.25, 0.2), (0.15, 0.15, 0.17)][k], rough=0.5)) + vis('s', exp(f'boat{k}_s', [m2]), WHITE),
                     f'{x_} {y_} {SEA + 4.6 * 0.7} 0 0 {yw}')
 sh.scene = scene
-sh.ground_xml = S.ground(make_ocean_tex(), 6000, (0.93, 0.98, 1.0), name='sea', z=SEA, uv=24.0).replace('<roughness>0.95</roughness>', '<roughness>0.25</roughness>')
+sh.ground_xml = (f'<model name="sea"><static>true</static><pose>0 0 {SEA} 0 0 0</pose><link name="l"><visual name="v"><cast_shadows>false</cast_shadows>'
+                 f'<geometry><plane><normal>0 0 1</normal><size>8000 8000</size></plane></geometry><material><ambient>0 0 0 1</ambient><diffuse>0 0 0 1</diffuse>'
+                 f'<specular>0 0 0 1</specular><emissive>1 0 1 1</emissive></material></visual></link></model>')
 look.STYLES['ocean'] = dict(look.STYLES['day']); look.STYLES['ocean'].update(sun_e=30, sun_a=200, haze_d=900, haze_col=(196, 214, 232), hor=(212, 226, 240), cloud=0.5,
                                                                               light=((1.0, 0.95, 0.86), 1.35))
-models = [moving('ship', ship_vis), moving('wake', wake_vis)] + QP.models('qp')
+models = [moving('ship', ship_vis)] + QP.models('qp')
 
 # ---------------- poses ----------------
 ts_all = sh.all_ts()
@@ -305,14 +305,202 @@ lift_on = (lift.max(1) > 1080) & np.r_[[bool(RD.armed(t_)) for t_ in ts_all]] | 
 cruise_on = RD.servo(ts_all, 3) > 1080
 ents = QP.entries('qp', Pp, Rp, lift_on, cruise_on)
 sq = RD.ship_rot(ts_all).as_quat(); SQ = np.c_[sq[:, 3], sq[:, :3]]
-ents['ship'] = (ship_p3(ts_all), SQ); ents['wake'] = (ship_p3(ts_all), SQ)
+ents['ship'] = (ship_p3(ts_all), SQ)
 sh.render(models, ents)
 sh.render_mask(QP.models('qp'), {k: v for k, v in ents.items() if k.startswith('qp')})
 st0 = sh.starts(); shot_t = [s / 30 for s in st0] + [sh.n / 30]
+import shippanels as SP
+DECEL = 2.0                                   # Q_TRANS_DECEL default; the applet's stop = closing^2 / (2*decel), hd = 2*stop here
+CLOSING = math.sqrt(HD * DECEL)               # closing speed the applet must have used to get hd
+_sv = RD.sv
+def ship_vel(ts): ts = np.atleast_1d(ts); return np.c_[np.interp(ts, RD.st, _sv[:, 0]), np.interp(ts, RD.st, _sv[:, 1])]
+def rel_speed(ts):
+    ts = np.atleast_1d(ts); return np.linalg.norm(RD.vel(ts)[:, :2] - ship_vel(ts), axis=1)
+OFF = float(np.linalg.norm(RD.in_ship(np.array([T_DONE]))[0, :2]))
+print('landed offset', round(OFF, 2), 'closing', round(CLOSING, 1))
+HIST_T = np.arange(T_APP - 2.0, T_DONE + 0.01, 0.25); HIST_R = rel_speed(HIST_T)
+ALT_T = np.arange(T_RTL, T_LOW + 30, 0.5); ALT_Z = RD.pos(ALT_T)[:, 2]
+
+def at(kk, sim_t):
+    """screen time of a sim time inside shot kk."""
+    tt = shot_t[kk]
+    for a_, b_, sp in sh.shots[kk].segs:
+        if sim_t <= b_: return tt + max(0.0, sim_t - a_) / sp
+        tt += (b_ - a_) / sp
+    return tt
+WH = (255, 255, 255); ORA = (255, 150, 40); SEAC = (90, 200, 255); GRN = (120, 236, 150); GRY = (190, 196, 206); YEL = (255, 210, 70)
+
+def caption(img, text, t, t0, t1, y=1160, size=74, hl=None):
+    if window(t, t0, t1, 0.12) <= 0: return
+    C.caption(img, text, y=y, size=size, t=t - t0, hl=hl)
+
+def tag(v, u, text, col, a, up=150):
+    w = v.text_w(text, 34) + 44; x = u[0] - w / 2; y = u[1] - up
+    v.rrect(x, y, w, 58, 29, (8, 14, 24), 0.8 * a, stroke=col, sw=3)
+    v.text(text, x + 22, y + 10, 34, col, a, 'ExtraBold')
+    v.line([(u[0], y + 58), (u[0], u[1] - 30)], col, w=3, a=0.8 * a)
+
+def P3(i, world):
+    """screen points and in-front flags."""
+    world = np.atleast_2d(world); uv, ok, _ = sh.proj(i, world); return sh.pz(i, world), np.asarray(ok, bool)
+
+def line3(v, i, world, col, w, a, dash=False):
+    u, ok = P3(i, world); run = []
+    for p, o in list(zip(u, ok)) + [(None, False)]:
+        if o and p is not None and abs(p[0]) < 5000 and abs(p[1]) < 5000: run.append(tuple(p[:2])); continue
+        if len(run) > 1: (SP.dashed(v, run, col, w, a) if dash else v.line(run, col, w, a))
+        run = []
+
+def ship_pts(ts, local):
+    local = np.asarray(local, float); return to_world(np.full(len(local), ts), local)
+
 def draw(i, sh):
-    k, s, j, ts = sh.frame_info(i); t = i / 30
-    img = sh.base(i, ground_z=SEA)
-    look.vignette(img, 0.25); return look.grain(img, t, 3.0)
+    k, s, j, ts = sh.frame_info(i); t = i / 30; tl = t - shot_t[k]; L = shot_t[k + 1] - shot_t[k]
+    wf = wake_foam(ts); img = sh.base(i, ground_z=SEA, ground_fn=lambda P, Dd, d, f: SEAP(P, Dd, d, f, ts, foam=wf))
+    v = Vec(); pl = plane_pos(np.array([ts]))[0]
+    if k == 1:
+        a = fade_in(tl, 2.2, 0.3) * (1 - fade_in(tl, L - 0.4, 0.3))
+        u, ok = P3(i, [pl + [0, 0, 0.6]])
+        if ok[0]: tag(v, u[0], 'deck moving at 5.0 m/s', SEAC, a, up=200)
+    if k == 2:
+        a = fade_in(tl, 0.0, 0.3); SP.panel_beacon(v, tl, a)
+        mu, ok = P3(i, ship_pts(ts, [[25.0, 0, 14.5]]))
+        if ok[0]:
+            for r in range(4):
+                ph = (tl * 1.6 + r / 4) % 1.0
+                v.circle(tuple(mu[0][:2]), 14 + 150 * ph, SEAC, a * (1 - ph) * 0.9, w=5)
+            tag(v, mu[0], 'BEACON  ·  sysid 17', SEAC, a * fade_in(tl, 1.0, 0.3), up=230)
+    if k == 3:
+        a = fade_in(tl, 2.6, 0.3)
+        d_home = float(np.linalg.norm(RD.ship_pos(np.array([ts]))[0] - RD.ship_pos(np.array([T_TO]))[0]))
+        SP.pill(v, f'home has moved {d_home:,.0f} m', 540, 1500, YEL, a, size=46)
+    if k == 4:
+        a = fade_in(tl, 0.0, 0.3); SP.panel_holdoff(v, tl, a, HD, RAD, CLOSING, DECEL)
+        a3 = fade_in(tl, 1.2, 0.5)
+        ang = np.linspace(0, 2 * np.pi, 120); circ = np.c_[-HD + RAD * np.cos(ang), -RAD + RAD * np.sin(ang), np.full(120, 60.0)]
+        line3(v, i, ship_pts(ts, circ), YEL, 6, a3 * 0.9, dash=True)
+        tang = np.c_[np.linspace(-HD, 0, 60), np.zeros(60), np.full(60, 25.0)]
+        line3(v, i, ship_pts(ts, tang), GRN, 6, a3 * fade_in(tl, 3.6, 0.4), dash=True)
+        line3(v, i, ship_pts(ts, [[0, 0, 25.0], [0, 0, 1.0]]), GRN, 5, a3 * fade_in(tl, 3.6, 0.4), dash=True)
+        hp, ok = P3(i, ship_pts(ts, [[-HD, -RAD, 60.0]]))
+        if ok[0]: v.circle(tuple(hp[0][:2]), 12, YEL, a3, fill=True); v.text('holdoff point, R 80 m', hp[0][0] + 20, hp[0][1], 30, YEL, a3, 'Black', anchor='lm')
+        mid, ok = P3(i, ship_pts(ts, [[-HD / 2, 0, 25.0]]))
+        if ok[0]: SP.pill(v, f'{HD:.0f} m', mid[0][0], mid[0][1] - 40, GRN, a3 * fade_in(tl, 3.8, 0.4), size=34)
+        past = np.arange(max(T_RTL, ts - 40), ts, 0.5)
+        if len(past) > 2:
+            loc = RD.in_ship(past); tr, okt = P3(i, ship_pts(ts, loc))
+            pts = [tuple(p[:2]) for p, o in zip(tr, okt) if o]
+            if len(pts) > 2: v.trail(pts, WH, 2, 8, 0.0, a3 * 0.8)
+    if k == 5:
+        a = fade_in(tl, 0.0, 0.3); m = ALT_T <= ts
+        SP.panel_buttons(v, tl, a, float(RD.thr(ts)), ts, ALT_T[m], ALT_Z[m],
+                         [(T_RTL + 0.0, 'HIGH', SP.ORA), (T_MID, 'MID', SP.YEL), (T_LOW, 'LOW', SP.GRN)])
+    if k == 6:
+        a = fade_in(tl, 0.2, 0.3)
+        sa = a * window(ts, T_APP, T_APP + 6.0, 0.4)
+        SP.pill(v, 'on the tangent: starting approach', 540, 300, SP.GRN, sa, size=40)
+        loc = RD.in_ship(np.array([ts]))[0]; dist = float(np.hypot(loc[0], loc[1])); cl = float(rel_speed(ts)[0])
+        ra = a * fade_in(ts, T_APP - 0.5, 0.4)
+        v.rrect(60, 1430, 960, 190, 30, SP.BG, 0.82 * ra)
+        SP.readout(v, 110, 1460, 'distance to the pad', f'{dist:5.0f} m', WH, ra)
+        SP.readout(v, 580, 1460, 'closing on the ship', f'{cl:4.1f} m/s', SP.YEL, ra)
+    if k == 7:
+        a = fade_in(tl, 0.0, 0.3); vel = RD.vel(np.array([ts]))[0]
+        gs = float(np.hypot(vel[0], vel[1])); shs = float(np.linalg.norm(ship_vel(ts)[0])); rel = float(rel_speed(ts)[0])
+        hgt = max(0.0, float(RD.pos(np.array([ts]))[0, 2]))
+        SP.panel_match(v, tl, a, gs, shs, rel, hgt, HIST_T, HIST_R, ts)
+    img = v.over(img)
+    if k == 0:
+        caption(img, 'This drone lands on a moving ship', t, 0.15, 3.0, y=260, size=84, hl={'moving': YEL, 'ship': YEL})
+        caption(img, 'No one flying it', t, 3.1, shot_t[1] - 0.05, y=260, size=84, hl={'No': YEL})
+    if k == 1: caption(img, 'It takes off from the deck too', t, shot_t[1] + 0.3, shot_t[1] + 2.1, y=1400, size=70, hl={'deck': SEAC})
+    if k == 3: caption(img, 'Job done. Time to fly home', t, shot_t[3] + 0.2, shot_t[3] + 2.5, y=1400, size=70, hl={'home': YEL})
+    if k == 5: caption(img, 'Marine Drone Tech gave the pilot 3 buttons', t, shot_t[5] + 0.2, shot_t[6] - 0.05, y=250, size=62, hl={'3': YEL, 'buttons': YEL})
+    if k == 8:
+        caption(img, f'Landed {OFF:.1f} m from the beacon', t, shot_t[8] + 0.3, shot_t[8] + 30, y=300, size=78, hl={f'{OFF:.1f}': GRN, 'm': GRN})
+        a = fade_in(tl, 1.4, 0.35); v2 = Vec()
+        kit.credit_card(v2, [('Autonomous VTOL Ship Landing', 46, WH), ('Marine Drone Tech: Phuc Nguyen, Youngjong Park', 32, (220, 228, 238)),
+                             ('ArduPilot DevCon 2026 talk + MDT blog', 26, (220, 228, 238)),
+                             ("ArduPilot's plane_ship_landing.lua, run as is in ArduPlane SITL", 25, (170, 180, 195)),
+                             ('Airframe: ArduMorph quadplane', 25, (170, 180, 195))], y=1230, a=a, title='CREDIT', col=YEL)
+        img = v2.over(img)
+    look.vignette(img, 0.25)
+    return look.grain(img, t, 3.0)
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'check':
         kit.contact(sh, draw, [int(x) for x in sys.argv[2:]] or None); sys.exit()
+    if os.environ.get('AUDIO_ONLY') != '1': sh.compose(draw, workers=int(os.environ.get('WORKERS', 4)))
+
+    # ---------------- audio: sea shanty, D minor, 104 bpm ----------------
+    dur = sh.n / 30
+    s = Mu.Song(BPM, 'D', True)
+    prog = [0, 0, 6, 0, 0, 2, 6, 0]          # Dm Dm C Dm | Dm F C Dm
+    acc = s.part('accordion', 21, vol=80, pan=48, rev=40); fid = s.part('fiddle', 40, vol=96, pan=74, rev=50)
+    whis = s.part('whistle', 78, vol=74, pan=60, rev=60); bass = s.part('bass', 32, vol=104, rev=15)
+    dr = s.drums(Mu.KIT_ROOM, vol=110, rev=30)
+    b = [int(round(x / BEAT)) for x in shot_t]
+    B = [x // 4 for x in b]; bars = B[-1] + 1
+    STOMP = {Mu.KICK: 'x.......x.......', Mu.CLAP: '....x.......x...', Mu.TAMB: '..x...x...x...x.'}
+    HALF = {Mu.KICK: 'x.......x.......', Mu.TAMB: '....x.......x...'}
+    TUNE = [(0, 1, 0), (1, .5, 2), (1.5, .5, 4), (2, 1, 4), (3, .5, 3), (3.5, .5, 2),
+            (4, 1.5, 1), (5.5, .5, 0), (6, 1, 1), (7, 1, 2),
+            (8, 1, 6), (9, .5, 4), (9.5, .5, 6), (10, 1, 7), (11, 1, 6),
+            (12, 1.5, 4), (13.5, .5, 3), (14, 2, 4),
+            (16, 1, 7), (17, .5, 6), (17.5, .5, 4), (18, 1, 4), (19, .5, 2), (19.5, .5, 4),
+            (20, 1, 2), (21, .5, 4), (21.5, .5, 6), (22, 2, 4),
+            (24, 1, 6), (25, .5, 4), (25.5, .5, 3), (26, 1, 2), (27, 1, 1),
+            (28, 3, 0)]
+    def tune(part, beat0, beat1, octave=1, vel=92, start=0):
+        """the shanty tune from bar start/4 of its 8 bars, looped, cut at beat1."""
+        seq = [(o - start, d_, g_) for o, d_, g_ in TUNE if o >= start]; off = 0.0
+        while beat0 + off < beat1:
+            for o, d_, g_ in seq:
+                if beat0 + off + o < beat1: part.n(beat0 + off + o, d_ * 0.95, s.deg(g_, octave), vel)
+            off += 32 - (start if off == 0 else 0); seq = TUNE if off else seq
+    def oompah(b0, b1, vel=74):
+        for bb in range(b0, b1):
+            ch = s.voice(prog[bb % 8], center=64)
+            for st_ in (1, 3): acc.chord(bb * 4 + st_, 0.8, ch, vel=vel)
+    def basso(b0, b1, vel=98):
+        for bb in range(b0, b1):
+            d_ = prog[bb % 8]; bass.n(bb * 4, 0.9, s.deg(d_, -2), vel); bass.n(bb * 4 + 2, 0.9, s.deg(d_ + 4, -2), vel - 8)
+    def held(b0, b1, vel=60):
+        for bb in range(b0, b1): acc.chord(bb * 4, 3.9, s.voice(prog[bb % 8], center=62), vel=vel); bass.n(bb * 4, 3.8, s.deg(prog[bb % 8], -2), vel + 20)
+    # 0 hook: the whole band
+    dr.pattern(range(B[0], B[1]), 16, STOMP, vel=108, humanize=3); oompah(B[0], B[1]); basso(B[0], B[1]); tune(fid, b[0], b[1])
+    # 1 takeoff: band without the fiddle
+    dr.pattern(range(B[1], B[2]), 16, HALF, vel=96); oompah(B[1], B[2], 70); basso(B[1], B[2], 92)
+    # 2 panel A: accordion holds, tambourine
+    held(B[2], B[3], 56); dr.pattern(range(B[2], B[3]), 16, {Mu.TAMB: '....x.......x...'}, vel=70); s.cue(b[3], 'riser', beats=4, amp=0.12)
+    # 3 chase: stomp, fiddle tune
+    dr.pattern(range(B[3], B[4]), 16, STOMP, vel=108, humanize=3); oompah(B[3], B[4]); basso(B[3], B[4]); tune(fid, b[3], b[4], vel=96)
+    # 4 panel B: break, held chords, whistle alone high
+    held(B[4], B[5], 54); tune(whis, b[4], b[5], octave=2, vel=62, start=16)
+    # 5 panel C: stomp back, half time
+    dr.pattern(range(B[5], B[6]), 16, HALF, vel=100); oompah(B[5], B[6], 72); basso(B[5], B[6], 94); s.cue(b[6], 'riser', beats=4, amp=0.14)
+    # 6 approach: everything, fiddle and whistle
+    dr.pattern(range(B[6], B[7]), 16, STOMP, vel=112, humanize=3); oompah(B[6], B[7], 78); basso(B[6], B[7]); tune(fid, b[6], b[7], vel=98); tune(whis, b[6], b[7], octave=2, vel=58)
+    # 7 panel D: just claps and the accordion holding its breath
+    held(B[7], B[8], 58); dr.pattern(range(B[7], B[8]), 16, {Mu.CLAP: '....x.......x...'}, vel=86); s.cue(b[8], 'riser', beats=4, amp=0.16)
+    # 8 hero: full band, fiddle and whistle in octaves
+    dr.pattern(range(B[8], bars), 16, STOMP, vel=114, humanize=3); dr.pattern([B[8]], 16, {Mu.CRASH: 'x...............'}, vel=96)
+    oompah(B[8], bars, 80); basso(B[8], bars, 100); tune(fid, b[8], bars * 4, vel=100); tune(whis, b[8], bars * 4, octave=2, vel=66)
+    mus = s.render(dur)
+
+    # sound: lift motors when they spin and the camera is close, one thud at touchdown, a click on each button press
+    SR = C.SR; tl_ = np.arange(int(dur * SR)) / SR
+    fr_t = np.arange(sh.n) / 30; lv = (lift.max(1) - 1000) / 1000.0; lv = np.where(lift_on, lv, 0)
+    cv = np.clip((RD.servo(ts_all, 3) - 1000) / 1000.0, 0, 1)
+    def rpm(tt): return 0.35 + 0.65 * np.interp(tt, fr_t, lv)
+    mot = C.motor_audio(dur, rpm, seed=3) * 0.32
+    near = np.zeros(sh.n)
+    for kk_, gv in ((0, 0.8), (1, 0.9), (6, 0.5), (7, 0.7), (8, 0.6)): near[st0[kk_]:st0[kk_ + 1]] = gv
+    g = np.interp(tl_, fr_t, near * np.clip(lv * 2.5, 0, 1)); g = np.convolve(g, np.ones(2400) / 2400, 'same'); mot *= g
+    prop = C.motor_audio(dur, lambda tt: 0.25 + 0.4 * np.interp(tt, fr_t, cv), seed=7) * 0.22
+    gp = np.interp(tl_, fr_t, np.where((np.arange(sh.n) >= st0[3]) & (np.arange(sh.n) < st0[4]), cv, 0)); prop *= np.convolve(gp, np.ones(4800) / 4800, 'same')
+    t_td = at(8, T_TD); fx = C.thud(dur, [t_td], amp=0.32, seed=5)
+    fx += C.blip(dur, [at(5, T_LOW)], f=1320, amp=0.12)
+    mix = mus * 0.95 + np.c_[mot + prop, mot + prop] + np.c_[fx, fx]
+    out = sim.W / 'out'; out.mkdir(exist_ok=True)
+    sh.finish(mix, out / f'{NAME}.mp4'); print('done', out / f'{NAME}.mp4')

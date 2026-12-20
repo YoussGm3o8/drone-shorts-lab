@@ -89,7 +89,7 @@ class Vec:
         c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
         self.rgba(col, a);
         if stroke is None: c.fill()
-        else: c.fill_preserve(); self.rgba(stroke, 1.0); c.set_line_width(sw); c.stroke()
+        else: c.fill_preserve(); self.rgba(stroke, min(1.0, a * 1.25)); c.set_line_width(sw); c.stroke()
     def text(self, s, x, y, size=40, col=(255, 255, 255), a=1.0, weight='ExtraBold', anchor='lt', mono=False, stroke=0):
         c = self.c
         fam = 'DejaVu Sans Mono' if mono else f'Inter {weight}' if weight not in ('Bold', 'Regular') else 'Inter'
@@ -168,9 +168,12 @@ class Short:
         sel = os.environ.get('PREVIEW')
         if not sel: return None
         idx = [int(x) for x in sel.split(',')]
-        sub = {k: (np.asarray(P)[idx], np.asarray(Q)[idx]) for k, (P, Q) in ents.items()}
-        fr = R.render(name + '_pv', w, sub, len(idx)); out = [None] * self.n
-        for j, i in enumerate(idx): out[i] = fr[j]
+        # each pose is held for 3 steps and the middle frame is used: the camera sensor's saved frames can sit one step
+        # off the replay steps, which with one step per pose showed the neighbouring pose
+        rep = np.repeat(idx, 3)
+        sub = {k: (np.asarray(P)[rep], np.asarray(Q)[rep]) for k, (P, Q) in ents.items()}
+        fr = R.render(name + '_pv', w, sub, len(rep)); out = [None] * self.n
+        for j, i in enumerate(idx): out[i] = fr[3 * j + 1]
         return out
 
     def render_mask(self, models, entries, force=False):
@@ -201,10 +204,10 @@ class Short:
     def cam_at(self, i):
         k, s, j, t = self.frame_info(i); return s.cam[j], s.q[j]
 
-    def base(self, i, protect=(), haze=1.0, ground_z=0.0, t_sky=None):
+    def base(self, i, protect=(), haze=1.0, ground_z=0.0, t_sky=None, ground_fn=None):
         k, s, j, t = self.frame_info(i)
         im = look.compose(self.frames[i], self.style, s.cam[j], s.q[j], self.hfov, t=(i / FPS if t_sky is None else t_sky), protect=protect, haze=haze, ground_z=ground_z,
-                         mask=(self.masks[i] if getattr(self, 'masks', None) else None))
+                         mask=(self.masks[i] if getattr(self, 'masks', None) else None), ground_fn=ground_fn)
         if s.zoom != 1.0:
             z = s.zoom; im = im.resize((int(W * z), int(H * z)), Image.BICUBIC); x0 = (im.width - W) // 2; y0 = (im.height - H) // 2; im = im.crop((x0, y0, x0 + W, y0 + H))
         return im
@@ -280,7 +283,9 @@ def contact(sh, draw, frames=None, path='/tmp/contact.jpg', cols=6, wd=300):
     if frames is None:
         st = sh.starts(); frames = []
         for a, b in zip(st[:-1], st[1:]): frames += [a + 3, (a + b) // 2, b - 3]
-    ims = [draw(i, sh).convert('RGB').resize((wd, int(wd * 16 / 9))) for i in frames]
+    full = [draw(i, sh).convert('RGB') for i in frames]
+    if os.environ.get('FULLSAVE'): [im.save(f'/tmp/full_{i}.jpg', quality=90) for im, i in zip(full, frames)]
+    ims = [im.resize((wd, int(wd * 16 / 9))) for im in full]
     rows = (len(ims) + cols - 1) // cols; out = Image.new('RGB', (wd * cols, int(wd * 16 / 9) * rows))
     for k, im in enumerate(ims): out.paste(im, ((k % cols) * wd, (k // cols) * int(wd * 16 / 9)))
     out.save(path, quality=88); print('contact', path, frames)

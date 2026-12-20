@@ -163,12 +163,22 @@ def mask_alpha(path):
     rgb = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
     return 1 - key_alpha(rgb)
 
-def compose(frame_path, style, cam_p, cam_q, hfov, t=0.0, protect=(), haze=1.0, ground_z=0.0, grade_k=1.0, bloom=0.35, sky_img=None, mask=None, far_d=150.0):
+def compose(frame_path, style, cam_p, cam_q, hfov, t=0.0, protect=(), haze=1.0, ground_z=0.0, grade_k=1.0, bloom=0.35, sky_img=None, mask=None, far_d=150.0, ground_fn=None):
     """returns a PIL RGBA 1080x1920 graded frame.
+    ground_fn(P, D, dist, foot) -> colours (N,3) paints keyed pixels below the horizon (a keyed ground plane at ground_z),
+    given their world points, ray directions, distances and pixel footprints in metres. It does its own haze.
     protect: list of (u, v, r_px) circles kept out of the haze."""
     s = STYLES[style]
     rgb = np.asarray(Image.open(frame_path).convert('RGB')).astype(np.float32)
     sky, D = sky_and_rays(style, cam_q, hfov, t) if sky_img is None else sky_img
+    if ground_fn is not None:
+        sky = sky.copy(); dzh = D[..., 2]; hgt = max(0.3, cam_p[2] - ground_z)
+        m = dzh < -1e-4
+        dist = hgt / -dzh[m]; Pw = np.asarray(cam_p, float) + D[m] * dist[:, None]
+        foot = dist * (hfov / (W / 2)) / np.maximum(-dzh[m], 0.02)
+        gc = ground_fn(Pw, D[m], dist, foot)
+        wgt = np.clip(-dzh[m] / 0.0025, 0, 1)[:, None]
+        sky[m] = sky[m] * (1 - wgt) + gc * wgt
     skyF = up2(sky)
     a = key_alpha(rgb)[..., None]
     # unmix: pixel = (1-a)*fg + a*KEY, so swapping the key for the sky is rgb + a*(sky - KEY)

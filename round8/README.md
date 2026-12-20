@@ -19,7 +19,7 @@ Shorts 6 to 10 (collective return home, ArduSwarm, side thrusters vs wind, plane
 - `run_all.sh` the exact flight commands used
 - `scenarios/` Lua scripts and parameter files (`Flip_Mode.lua` is ArduPilot's own example, `show.lua` and `tricks.lua` are mine)
 - `shorts/` one script per short: plans the shots, renders, draws the explainers, composes the music, encodes. `python shorts/sNN.py` for the full video, `PREVIEW=f1,f2 python shorts/sNN.py check f1 f2` for a contact sheet
-- `lib/` the harness: `sim.py` (worlds, gz sim, SITL), `am.py` (ArduMorph airframes), `mav.py`, `kit.py` (shots, render, overlays, finish), `look.py` (sky, haze, grade), `looks.py` / `qplane.py` / `icegear.py` (render meshes), `*panels.py` (2D explainers), `icephys.py` (my planar touchdown model for the Ice-Dart leg), `music.py`, `comp.py` and `fx.py` (sound and overlays), `shipdata.py` (reads the ship log)
+- `lib/` the harness: `sim.py` (worlds, gz sim, SITL), `am.py` (ArduMorph airframes), `mav.py`, `kit.py` (shots, render, overlays, finish), `look.py` (sky, haze, grade, painted ground), `seapaint.py` (the animated sea and wake foam for short 5), `looks.py` / `qplane.py` / `icegear.py` (render meshes), `*panels.py` (2D explainers), `icephys.py` (my planar touchdown model for the Ice-Dart leg), `music.py`, `comp.py` and `fx.py` (sound and overlays), `shipdata.py` (reads the ship log)
 - `plugin/` the Gazebo Director system plugin (pose recording, replay, pose streaming over UDP)
 - `assets/` generated textures and meshes, with their generators in `assets/gen/`
 
