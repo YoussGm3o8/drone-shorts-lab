@@ -21,7 +21,9 @@ shutil.rmtree(RD, ignore_errors=True); os.makedirs(RD)
 LAT0, LON0 = 45.4215, -75.6972     # a field outside Ottawa (the DevCon city)
 def ll(e, n): return LAT0 + n / 111320.0, LON0 + e / (111320.0 * math.cos(math.radians(LAT0)))
 
-PARAMS = dict(WP_SPD=5, WP_SPD_UP=4, WP_SPD_DN=2.5, WP_ACC=3, SIM_WIND_SPD=0, SIM_WIND_TURB=0)
+# GUIDED tracking limits loose enough for the show's moves (default WP_ACC_Z is 1 m/s2, too slow for the lift);
+# stock RTL itself still flies home at 5 m/s at RTL_ALT_M
+PARAMS = dict(WP_SPD=8, WP_SPD_UP=4, WP_SPD_DN=2.5, WP_ACC=4, WP_ACC_Z=2.5, RTL_SPEED_MS=5, SIM_WIND_SPD=0, SIM_WIND_TURB=0)
 procs = []
 for i in range(N):
     d = os.path.join(RD, f'i{i}'); os.makedirs(d)
@@ -63,10 +65,12 @@ class D:
         p = self.st.get('LOCAL_POSITION_NED'); return -p.z if p else 0.0
     def ekf_ok(self):
         e = self.st.get('EKF_STATUS_REPORT'); return e is not None and (e.flags & 0x10) and (e.flags & 0x08)
-    def target(self, p, v):
-        dp = p - S.HOME[self.i]
-        self.c.mav.set_position_target_local_ned_send(0, 1, 1, M.MAV_FRAME_LOCAL_NED, 3520, dp[1], dp[0], -dp[2], v[1], v[0], -v[2], 0, 0, 0, 0, 0)
+    def target(self, p, v, a=(0, 0, 0)):
+        dp = p - S.HOME[self.i]     # pos + vel + accel feed-forward (type_mask 3072: ignore yaw and yaw rate only)
+        self.c.mav.set_position_target_local_ned_send(0, 1, 1, M.MAV_FRAME_LOCAL_NED, 3072, dp[1], dp[0], -dp[2], v[1], v[0], -v[2], a[1], a[0], -a[2], 0, 0)
 
+def aclip(a, lim=4.0):
+    a = np.asarray(a, float); n = np.linalg.norm(a, axis=-1, keepdims=True); return a * np.minimum(1, lim / np.maximum(n, 1e-9))
 ds = [D(i) for i in range(N)]
 def pump_all(t=0.0):
     end = time.time() + t
@@ -105,7 +109,7 @@ try:
     ev = dict(variant=VAR, n=N)
     t0 = time.time(); ev['show_start'] = t0; trig = False; landing = set(); pl = None
     if VAR == 'crth': pl = S.plan(); tr = [S.rth_track(i, pl) for i in range(N)]
-    end_t = S.T_TRIG + 45
+    end_t = S.T_TRIG + 70
     nxt = t0
     while True:
         now = time.time(); t = now - t0
@@ -130,12 +134,14 @@ try:
                     if tl >= t_nav:
                         d.mode('LAND'); landing.add(d.i); ev.setdefault('land', {})[d.i] = now; continue
                     p = tr[d.i](tl)[0]; v = (tr[d.i](tl + 0.05)[0] - tr[d.i](tl - 0.05)[0]) / 0.1
-                    d.target(p, v)
+                    a = (tr[d.i](tl + 0.1)[0] - 2 * p + tr[d.i](tl - 0.1)[0]) / 0.01
+                    d.target(p, v, aclip(a))
             else:
                 ts = S.show_clock(t) if VAR == 'crth' else t
                 rate = S.clock_rate(t) if VAR == 'crth' else 1.0
                 P = S.show(ts); V = S.vel(S.show, ts) * rate
-                for d in ds: d.target(P[d.i], V[d.i])
+                A = aclip((S.show(ts + 0.1) - 2 * P + S.show(ts - 0.1)) / 0.01 * rate ** 2)
+                for d in ds: d.target(P[d.i], V[d.i], A[d.i])
         pump_all(0.0); time.sleep(0.004)
         if trig and (VAR == 'naive' or len(landing) == N) and t > S.T_TRIG + 5 and all(not d.armed() for d in ds): ev['all_disarmed'] = time.time(); break
     pump_all(3)
