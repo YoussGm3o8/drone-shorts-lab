@@ -12,8 +12,9 @@ Ten shorts, each on one real ArduPilot project or talk from DevCon 2026, flown i
 | 6 | 25 drones fly home without colliding | Tamás Nepusz, Skybrush, collective return home | `shorts/s06_swarm.py` | `swarm/fly_swarm.py naive`, `swarm/fly_swarm.py crth` |
 | 7 | 12 drones follow one over a drone-to-drone mesh | Kwaku Richter (uOttawa MEng), ArduSwarm and AP_SwarmMesh, GSoC 2026 with ArduPilot, mentors Nate Mailhot and Asif Khan, PR #33881. Flown on his branch with his `swarm_follower.lua` | `shorts/s07_mesh.py` | `swarmnet/fly_mesh.py flood / noff / ff` |
 | 8 | Side thrusters keep a power-line drone steady in gusts | Marc-Antoine Leclerc, with David Rancourt and Alexis Lussier Desbiens, Université de Sherbrooke: "Multirotor UAS Wind Disturbances Rejection Using Dedicated Lateral Thrusters with Frequency-Split Control" (VFS Forum 81, 2025) and his DevCon 2026 talk. Drone modelled on NADILE (Hydro-Québec / Sherbrooke). My SITL re-implementation, not their code | `shorts/s08_thrusters.py` | `thrusters/fly_wind.py tilt / tilt_hi / split` |
+| 9 | A Lua script flies a 3 minute airshow | ArduPilot's `plane_aerobatics.lua` applet by Matthew Hampsey, Andy Palmer and Andrew Tridgell, with controller help from Paul Riseborough and testing by Henry Wurzburg (DevCon 2026 aerobatics work). Flown unmodified with its `AirShow.txt` schedule | `shorts/s09_aero.py` (music `shorts/s09_music.py`) | `aero/fly_aero.py airshow`, `aero/analyze_aero.py airshow` |
 
-Shorts 9 and 10 (plane aerobatics, adaptive control tiltrotor) are added here as they're made.
+Short 10 (adaptive control tiltrotor) is added here when it's made.
 
 ## What's in here
 

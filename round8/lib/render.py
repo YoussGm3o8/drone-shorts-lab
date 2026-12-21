@@ -78,10 +78,11 @@ def mesh_tree(name, x, y, k=0, yaw=0.0, scale=1.0, green=None):
             f'<visual name="c"><geometry><mesh><uri>{MESH}/tree{k%6}.obj</uri><scale>{scale} {scale} {scale}</scale></mesh></geometry>{mat(g, rough=0.9, spec=0.02)}</visual>'
             f'</link></model>')
 
+CLIP = (0.05, 900)      # camera near/far; a short with far scenery can raise it (render.CLIP = (0.2, 9000))
 def render_world(scene, models, cam_hfov=1.0, aa=4, sky=True, sun=None, cw=1080, ch=1920, ground=None):
     camera = (f'<model name="cam"><static>false</static><link name="l"><gravity>false</gravity><sensor name="c" type="camera"><update_rate>{FPS}</update_rate><always_on>1</always_on>'
               f'<camera><horizontal_fov>{cam_hfov}</horizontal_fov><image><width>{cw}</width><height>{ch}</height><format>R8G8B8</format><anti_aliasing>{aa}</anti_aliasing></image>'
-              f'<clip><near>0.05</near><far>900</far></clip><save enabled="true"><path>FRAMES</path></save></camera></sensor></link></model>')
+              f'<clip><near>{CLIP[0]}</near><far>{CLIP[1]}</far></clip><save enabled="true"><path>FRAMES</path></save></camera></sensor></link></model>')
     sun = sun or sim.SUN
     return f'''<?xml version="1.0"?><sdf version="1.9"><world name="w">
 <physics name="r" type="ignore"><max_step_size>{1.0/FPS}</max_step_size><real_time_factor>0</real_time_factor></physics>

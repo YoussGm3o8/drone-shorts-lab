@@ -24,3 +24,5 @@ python3 thrusters/fly_wind.py tilt      # tilt only, best calm gain (KP 1.3)
 python3 thrusters/fly_wind.py tilt_hi   # tilt only, KP 2.5: rocks
 python3 thrusters/fly_wind.py split     # frequency split, side thrusters (KP 6)
 python3 thrusters/analyze_wind.py tilt tilt_hi split
+python3 aero/fly_aero.py airshow       # short 9: plane_aerobatics.lua flies Schedules/AirShow.txt in ArduPlane SITL (plane-3d)
+python3 aero/analyze_aero.py airshow   # short 9: splits the log into tricks, writes series.npz and tricks.json

@@ -135,6 +135,15 @@ def make_tex(name, size=512):
     elif name == 'water.png':
         n = vnoise(x * 6, y * 22, 11, 6); m = vnoise(x * 18, y * 50, 12, 3)
         img = np.array([22, 56, 82]) + (n[..., None] - 0.5) * np.array([26, 44, 56]) + (m[..., None] > 0.68) * np.array([70, 90, 100])
+    elif name == 'lake.png':
+        # calm alpine lake: deep teal, long soft wind streaks, very low contrast so it doesn't tile visibly
+        n = vnoise(x * 2, y * 2, 13, 5); m = vnoise(x * 3, y * 30, 14, 4); f = vnoise(x * 40, y * 40, 15, 2)
+        img = np.array([30, 78, 92.]) + (n[..., None] - 0.5) * np.array([10, 18, 18]) + (m[..., None] - 0.5) * np.array([14, 22, 24]) + (f[..., None] - 0.5) * 6
+    elif name == 'alp.png':
+        # alpine rock with snow fields: grey-brown rock, snow where the noise is high
+        n = vnoise(x * 3, y * 3, 25, 6); r = vnoise(x * 20, y * 20, 26, 3); k = np.clip((n - 0.52) * 6, 0, 1)[..., None]
+        rock = np.array([118, 112, 104.]) + (r[..., None] - 0.5) * 40
+        img = rock * (1 - k) + np.array([240, 244, 250.]) * k
     elif name == 'rock_snow.png':
         n = vnoise(x * 4, y * 4, 21, 6); k = np.clip((n - 0.5) * 4, 0, 1)[..., None] * 0.55
         img = np.array([236, 241, 247.]) * (1 - k) + np.array([120, 128, 140.]) * k + (vnoise(x * 24, y * 24, 22, 3)[..., None] - 0.5) * 12
@@ -208,3 +217,69 @@ def sea(size=3000):
 def floe(name, x, y, sx, sy, z=0.4):
     return (f'<model name="{name}"><static>true</static><pose>{x} {y} {z - 0.4} 0 0 0</pose><link name="l"><visual name="v"><geometry><box><size>{sx} {sy} 0.8</size></box></geometry>'
             f'{tex_mat(make_tex("snow.png"), (1, 1, 1), rough=0.8)}</visual></link></model>')
+
+# ---------------- alpine valley (short 9) ----------------
+def alpine(name, seed=9, r_lake=430.0, r_out=8000.0, h_shore=260.0, h_alps=1350.0, tex='alp_grad.png'):
+    """lake in the middle, forested shore rising to h_shore by ~1 km, alps behind. Texture v follows height
+    (alp_grad.png: forest at the bottom, rock, snow on top), so the snow line sits on the peaks."""
+    rs = np.r_[np.linspace(r_lake * 0.92, r_lake * 1.4, 10), np.geomspace(r_lake * 1.45, r_out, 90)]
+    th = np.linspace(0, 2 * math.pi, 721)
+    Rr, T = np.meshgrid(rs, th, indexing='ij'); X = Rr * np.cos(T); Y = Rr * np.sin(T)
+    def zfun(X, Y):
+        r = np.hypot(X, Y)
+        def ss(a, b): u = np.clip((r - a) / (b - a), 0, 1); return u * u * (3 - 2 * u)
+        n = _fbm(X, Y, seed) * 0.5 + 0.5; n2 = _fbm(X * 0.37, Y * 0.37, seed + 1) * 0.5 + 0.5
+        ridge = 1 - np.abs(np.sin(X * 0.0011 + np.sin(Y * 0.0007) * 2.0) * np.cos(Y * 0.0013 + n2 * 2))
+        return -0.4 + h_shore * ss(r_lake, r_lake * 2.3) * (0.45 + 0.8 * n) + h_alps * ss(1300, 4200) * (0.3 + 0.75 * n2 + 0.45 * ridge), n
+    Z, n = zfun(X, Y)
+    nx, ny = X.shape; p = MESH / f'{name}.obj'
+    gx, gy = np.gradient(Z, axis=0), np.gradient(Z, axis=1)
+    N = np.cross(np.dstack([np.gradient(X, axis=0), np.gradient(Y, axis=0), gx]), np.dstack([np.gradient(X, axis=1), np.gradient(Y, axis=1), gy]))
+    N /= np.linalg.norm(N, axis=2, keepdims=True); N *= np.sign(N[..., 2:3] + 1e-9)
+    slope = 1 - N[..., 2]
+    V = np.clip(Z / (h_alps * 1.25) + (n - 0.5) * 0.08 - slope * 0.25, 0.005, 0.995)   # steep faces stay rock
+    U = (X + Y) / 400.0
+    with open(p, 'w') as f:
+        for i in range(nx):
+            for j in range(ny): f.write(f'v {X[i,j]:.1f} {Y[i,j]:.1f} {Z[i,j]:.2f}\n')
+        for i in range(nx):
+            for j in range(ny): f.write(f'vt {U[i,j]:.4f} {V[i,j]:.4f}\n')
+        for i in range(nx):
+            for j in range(ny): f.write(f'vn {N[i,j,0]:.4f} {N[i,j,1]:.4f} {N[i,j,2]:.4f}\n')
+        for i in range(nx - 1):
+            for j in range(ny - 1):
+                a = i * ny + j + 1; b = (i + 1) * ny + j + 1; c = (i + 1) * ny + j + 2; d = i * ny + j + 2
+                f.write(f'f {a}/{a}/{a} {b}/{b}/{b} {c}/{c}/{c}\nf {a}/{a}/{a} {c}/{c}/{c} {d}/{d}/{d}\n')
+    _alp_grad(tex)
+    return (f'<model name="{name}"><static>true</static><link name="l"><visual name="v"><cast_shadows>false</cast_shadows>'
+            f'<geometry><mesh><uri>{p}</uri></mesh></geometry>{tex_mat(tex)}</visual></link></model>'), (lambda x, y: zfun(np.asarray(x, float), np.asarray(y, float))[0])
+
+def _alp_grad(name):
+    p = TEX / name
+    if p.exists(): return
+    from PIL import Image, ImageFilter
+    H_, W_ = 512, 512
+    v, u = np.mgrid[0:H_, 0:W_] / np.array([H_, W_])[:, None, None]
+    h = 1 - v                                    # image row 0 is the top of the texture: v (texture) = 1 - row
+    nz = vnoise(u * 8, h * 3, 81, 5); st = vnoise(u * 40, h * 6, 82, 3)
+    forest = np.array([34, 58, 34.]) + (vnoise(u * 60, h * 60, 83, 3)[..., None] - 0.5) * 30
+    meadow = np.array([92, 112, 62.]) + (nz[..., None] - 0.5) * 30
+    rock = np.array([112, 106, 100.]) + (st[..., None] - 0.5) * 46
+    snow = np.array([238, 242, 248.]) + (st[..., None] - 0.5) * 12
+    def band(a, b): return np.clip((h - a) / (b - a), 0, 1)[..., None]
+    img = forest
+    img = img * (1 - band(0.20, 0.26)) + meadow * band(0.20, 0.26)
+    img = img * (1 - band(0.30, 0.38)) + rock * band(0.30, 0.38)
+    k = band(0.52 + (nz - 0.5) * 0.12, 0.60 + (nz - 0.5) * 0.12)
+    img = img * (1 - k) + snow * k
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)).save(p)
+
+def forest_on(seed, r0, r1, n, zfn, h=(14, 24), zmax=420.0, z_min=1.0):
+    """pines scattered on a height field (zfn(x, y)), only between the shore and the tree line."""
+    rng = np.random.default_rng(seed); out = ''
+    for i in range(n):
+        a = rng.uniform(0, 2 * math.pi); r = rng.uniform(r0, r1); x, y = r * math.cos(a), r * math.sin(a)
+        z = float(zfn(x, y))
+        if z < z_min or z > zmax: continue
+        out += pine(f'pf{seed}_{i}', round(x, 1), round(y, 1), rng.uniform(*h), (0.07, 0.17 + 0.05 * rng.random(), 0.1)).replace(f'<pose>{round(x, 1)} {round(y, 1)} 0 0 0 0</pose>', f'<pose>{round(x, 1)} {round(y, 1)} {z - 0.5:.1f} 0 0 0</pose>', 1)
+    return out
