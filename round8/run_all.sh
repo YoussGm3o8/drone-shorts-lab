@@ -18,3 +18,9 @@ python3 swarm/fly_swarm.py crth     # short 6: collective return home
 python3 swarmnet/fly_mesh.py flood  # every drone streams position and status: the mesh floods
 python3 swarmnet/fly_mesh.py noff   # quiet followers, velocity feed-forward switched off in the script
 python3 swarmnet/fly_mesh.py ff     # quiet followers, his swarm_follower.lua as written
+# short 8 needs the 12-motor SITL frame: cd $ARDUPILOT_DIR && git apply <this folder>/thrusters/octa_quad_lat.patch && ./waf copter
+python3 thrusters/gusts.py              # writes thrusters/gusts.json (same gusts for every run)
+python3 thrusters/fly_wind.py tilt      # tilt only, best calm gain (KP 1.3)
+python3 thrusters/fly_wind.py tilt_hi   # tilt only, KP 2.5: rocks
+python3 thrusters/fly_wind.py split     # frequency split, side thrusters (KP 6)
+python3 thrusters/analyze_wind.py tilt tilt_hi split

@@ -41,6 +41,9 @@ Every flight is ArduPilot SITL. The scripts only send what a ground station or c
 - **Real physics in Gazebo** for anything mechanical: ropes (ball-jointed links), detachable joints for grabbing, joint friction and springs for landing legs, kinematic cars, pushes via ApplyLinkWrench.
 - **Build the author's branch when the code is public.** Short 7 builds Kwaku Richter's AP_SwarmMesh fork for SITL (`./waf configure --board sitl --no-submodule-update`, then `./waf copter`) and runs his own follower script on 12 copters. Sniffing the SITL multicast group (`swarmnet/sniff_mesh.py`) gives the real packets for the explainer, byte for byte.
 - Keep the failed setups as comparisons. My first short 7 run had every drone streaming, the SITL mesh flooded (195 packets/s against about 100/s each drone drains) and the followers froze. His own scale test already turns follower streams off for that reason, so that run became the "first try" shot.
+- **Add the hardware SITL doesn't have.** Short 8's drone has four side thrusters. SITL's frame code takes a per-motor position and thrust direction from the frame JSON (`motorN_position`, `motorN_vector`), but the motor count comes from the frame template, so `thrusters/octa_quad_lat.patch` adds a 12-motor `octa-quad-lat` template (8 lift motors plus 4 with zero roll/pitch/yaw factors). The Lua script drives the extra four with `SRV_Channels:set_output_pwm` on Script outputs.
+- **Compare fairly.** When one controller is "better", give the baseline its own best gains. In short 8 the split controller wins because it can run 4 to 5 times the gain without rocking; with equal gains the two were the same. I swept the gains for both, kept the best calm tilt-only gain, and showed the too-high gain as its own shot.
+- **Script the weather.** A seeded gust table written into `SIM_WIND_SPD` every 20 ms by the same Lua script gives every run the exact same air.
 - Write the event times (status texts, mode changes, touchdowns) to `events.json` so the video script can cut on them instead of on hand-typed timestamps.
 
 ## 4. The airframes (ArduMorph)
@@ -84,7 +87,8 @@ Every short gets its own composed track in its own genre, matched to the topic a
 - Parts are General MIDI programs written note by note with mido, rendered with **FluidSynth** and the free **FluidR3_GM** soundfont (`apt install fluidsynth fluid-soundfont-gm`).
 - A few layers are synthesized in numpy on top: sub bass, riser, impact, reverse swell. Then a master bus (drive + limiter).
 - `Song.fit(drop_t, bars_before)` sets the tempo so the key moment lands exactly on a downbeat.
-- Round 8 genres: synthwave (flips, 110 bpm E minor), orchestral with celesta and pizzicato (iceberg, 100 bpm D minor), liquid drum and bass (car at 110 km/h, 174 bpm F minor), funk with clav, slap bass and brass (beam lift, 104 bpm E minor), sea shanty (ship landing, 104 bpm D minor), deep house (swarm return home, 122 bpm A minor), chiptune electro (drone mesh, 140 bpm C minor: GM pads and drums plus numpy pulse-wave arps, lead and triangle bass, see `voice()` in `shorts/s07_mesh.py`).
+- Round 8 genres: synthwave (flips, 110 bpm E minor), orchestral with celesta and pizzicato (iceberg, 100 bpm D minor), liquid drum and bass (car at 110 km/h, 174 bpm F minor), funk with clav, slap bass and brass (beam lift, 104 bpm E minor), sea shanty (ship landing, 104 bpm D minor), deep house (swarm return home, 122 bpm A minor), chiptune electro (drone mesh, 140 bpm C minor: GM pads and drums plus numpy pulse-wave arps, lead and triangle bass, see `voice()` in `shorts/s07_mesh.py`), Québécois reel (power-line drone in Sherbrooke, 116 bpm D major: an original reel written out as note names, two reel bars per 4/4 bar so it runs in sixteenths, GM fiddle, accordion, guitar boom-chuck, bass, podorythmie feet as kick heel plus wood-block toe, spoons on tambourine, see `shorts/s08_music.py`).
+- Two of short 8's sounds follow the log instead of the beat: a wind bed whose level follows the same gust table the drones fly in, and a duct-fan whir whose pitch and level follow the logged side-thruster force while that drone is on screen.
 
 Pick the genre from the scene's feeling first. Arrange it per shot: quiet intro, drop on the hook, break under the explainer, a lift for the payoff.
 
@@ -130,6 +134,9 @@ Round 7 also used WAVs from a sound effect library. Those can't be redistributed
 - Renders are cached by a hash of the world, the cameras and the poses. That hash now also covers the mesh files the world points to; before that, a changed mesh at the same path quietly reused the old frames.
 - Gazebo culls back faces. A cap or panel wound the wrong way is invisible from the side you look at (short 5's transom made the stern see-through). Check the face normals point outward, and give a flat cap its own vertices so it isn't smooth-shaded into the sides.
 - A rounded box with a stroke keeps its outline visible at zero alpha unless the stroke alpha follows the fill (fixed in `Vec.rrect`). Skip drawing anything whose fade is 0.
+- SITL's `--model frame:file.json` wants the JSON path relative to SITL's working folder. An absolute path panics with "failed to load". Frame names match by prefix, so a new template must come before any longer name that starts the same way.
+- `SIM_WIND_DIR` is where the wind comes from: 90 pushes the drone west. The wind starts after a 5 s delay and is low-passed by `SIM_WIND_TC`.
+- `./waf` fails with "install empy" outside the venv that has empy 3.3.4. Source the env script first.
 
 ## 12. Setup
 

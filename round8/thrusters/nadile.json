@@ -1,0 +1,39 @@
+# NADILE-like powerline drone (Hydro-Quebec / Universite de Sherbrooke, arXiv 2309.05467)
+# 20 kg, 4 coaxial pairs of lift props, plus 4 small lateral thrusters (motors 9-12)
+# drag: refAngle chosen so Cd*A = 0.512 m^2 at refSpd (flat-plate area from the paper)
+{
+    "mass" : 20.0,
+    "diagonal_size" : 0.55,
+    "refSpd" : 10.0,
+    "refAngle" : 9.08,
+    "refVoltage" : 44.4,
+    "refCurrent" : 90,
+    "refAlt" : 50,
+    "refTempC" : 15,
+    "refBatRes" : 0.0,
+    "maxVoltage" : 50.4,
+    "battCapacityAh" : 0,
+    "propExpo" : 0.65,
+    "refRotRate" : 120,
+    "hoverThrOut" : 0.3,
+    "pwmMin" : 1000,
+    "pwmMax" : 2000,
+    "spin_min" : 0.15,
+    "spin_max" : 0.95,
+    "slew_max" : 0,
+    "disc_area" : 1.6,
+    "mdrag_coef" : 0.0,
+    "moment_inertia" : [3.52, 3.31, 3.84],
+    "num_motors" : 12,
+
+    # left side pair blows outward to the left, so it pushes the drone right (+y)
+    "motor9_position" : [0.30, -0.45, 0.0],
+    "motor9_vector" : [0.0, 1.0, 0.0],
+    "motor10_position" : [-0.30, -0.45, 0.0],
+    "motor10_vector" : [0.0, 1.0, 0.0],
+    # right side pair pushes the drone left (-y)
+    "motor11_position" : [0.30, 0.45, 0.0],
+    "motor11_vector" : [0.0, -1.0, 0.0],
+    "motor12_position" : [-0.30, 0.45, 0.0],
+    "motor12_vector" : [0.0, -1.0, 0.0]
+}

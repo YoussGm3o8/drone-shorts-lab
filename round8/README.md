@@ -11,8 +11,9 @@ Ten shorts, each on one real ArduPilot project or talk from DevCon 2026, flown i
 | 5 | VTOL landing on a moving ship | Phuc Nguyen, Youngjong Park, Marine Drone Tech, "Autonomous VTOL Ship Landing", with ArduPilot's `plane_ship_landing.lua` | `shorts/s05_ship.py` | `ship/fly_ship.py c` |
 | 6 | 25 drones fly home without colliding | Tamás Nepusz, Skybrush, collective return home | `shorts/s06_swarm.py` | `swarm/fly_swarm.py naive`, `swarm/fly_swarm.py crth` |
 | 7 | 12 drones follow one over a drone-to-drone mesh | Kwaku Richter (uOttawa MEng), ArduSwarm and AP_SwarmMesh, GSoC 2026 with ArduPilot, mentors Nate Mailhot and Asif Khan, PR #33881. Flown on his branch with his `swarm_follower.lua` | `shorts/s07_mesh.py` | `swarmnet/fly_mesh.py flood / noff / ff` |
+| 8 | Side thrusters keep a power-line drone steady in gusts | Marc-Antoine Leclerc, with David Rancourt and Alexis Lussier Desbiens, Université de Sherbrooke: "Multirotor UAS Wind Disturbances Rejection Using Dedicated Lateral Thrusters with Frequency-Split Control" (VFS Forum 81, 2025) and his DevCon 2026 talk. Drone modelled on NADILE (Hydro-Québec / Sherbrooke). My SITL re-implementation, not their code | `shorts/s08_thrusters.py` | `thrusters/fly_wind.py tilt / tilt_hi / split` |
 
-Shorts 8 to 10 (side thrusters vs wind, plane aerobatics, adaptive control tiltrotor) are added here as they're made.
+Shorts 9 and 10 (plane aerobatics, adaptive control tiltrotor) are added here as they're made.
 
 ## What's in here
 
@@ -20,6 +21,7 @@ Shorts 8 to 10 (side thrusters vs wind, plane aerobatics, adaptive control tiltr
 - `ship/fly_ship.py` the ArduPlane ship landing: quadplane SITL physics, `SIM_SHIP`, the real applet, MDT-style throttle stages by RC override. `ship/ana.py` prints the track in the ship's frame
 - `swarm/` short 6: 25 SITL copters with a Skybrush-style collective return home (`fly_swarm.py`, `analyse.py`)
 - `swarmnet/` short 7: 13 copters on Kwaku Richter's AP_SwarmMesh SITL build. `fly_mesh.py` flies his leader-follower test, `sniff_mesh.py` records every mesh packet off the SITL multicast group, `analyze.py` reads both
+- `thrusters/` short 8: a 12-motor SITL frame (`octa_quad_lat.patch` adds `octa-quad-lat` to `libraries/SITL/SIM_Frame.cpp`, `nadile.json` places the four side thrusters and sets mass, drag and inertia), `gusts.py` (the deterministic gust table), `split.lua.in` (the lateral controller: tilt only, or frequency split to the side thrusters, and it writes the gusts into `SIM_WIND_SPD`), `fly_wind.py`, `analyze_wind.py`
 - `run_all.sh` the exact flight commands used
 - `scenarios/` Lua scripts and parameter files (`Flip_Mode.lua` is ArduPilot's own example, `show.lua` and `tricks.lua` are mine)
 - `shorts/` one script per short: plans the shots, renders, draws the explainers, composes the music, encodes. `python shorts/sNN.py` for the full video, `PREVIEW=f1,f2 python shorts/sNN.py check f1 f2` for a contact sheet

@@ -1,0 +1,91 @@
+-- Lateral wind rejection over a power line, after Leclerc, Rancourt and Lussier Desbiens (Universite de Sherbrooke,
+-- VFS Forum 81, 2025): a frequency-split controller sends slow lateral demand to roll and fast demand to small
+-- side thrusters. Re-implemented here for SITL; this is not the authors' code.
+--   SCR_USER1 = 1  tilt only: the whole lateral demand goes to roll (a normal multirotor)
+--   SCR_USER1 = 2  split: low-pass part to roll, high-pass part to the side thrusters (SERVO9-12 = Script1-4)
+-- The same deterministic gust table drives SIM_WIND_SPD in both runs.
+local GUSTS = @GUSTS@
+local GDT = @GDT@
+
+local MASS, G = 20.0, 9.80665
+local K_TH = MASS * G / (12 * 0.3)       -- thrust per motor at full command (model json: 12 motors, hoverThrOut 0.3)
+local EXPO = 0.65
+local F_MOT = 8.0                         -- N per thruster, two per side
+local KP, KD, KI = 0.9, 1.5, 0.12         -- lateral PID, same for both runs
+local KPN, KDN = 0.8, 1.3
+local TAU = 1.0                           -- split time constant (s): slower than this goes to roll
+local DT = 0.02
+local ALT_T = 12.0
+
+local mode_run, t0, tgt, ilat, alp = 0, 0, nil, 0, 0
+
+local function cmd_for(f)                  -- invert T = K*((1-e)c + e c^2)
+  if f <= 0.05 then return 0 end
+  local a, b, c = EXPO, 1 - EXPO, -f / K_TH
+  return (-b + math.sqrt(b * b - 4 * a * c)) / (2 * a)
+end
+local function pwm_for(f)
+  local c = cmd_for(f)
+  if c <= 0 then return 1000 end
+  return math.floor(1000 + (0.15 + c * 0.8) * 1000 + 0.5)
+end
+local function thrusters(F)                -- F > 0 pushes right (+y body)
+  local l, r = 0, 0
+  if F > 0 then l = F / 2 else r = -F / 2 end
+  SRV_Channels:set_output_pwm(94, pwm_for(l)); SRV_Channels:set_output_pwm(95, pwm_for(l))
+  SRV_Channels:set_output_pwm(96, pwm_for(r)); SRV_Channels:set_output_pwm(97, pwm_for(r))
+end
+
+local function clamp(x, a, b) if x < a then return a elseif x > b then return b end return x end
+
+function update()
+  local want = param:get('SCR_USER1') or 0
+  if mode_run == 0 then
+    thrusters(0)
+    if want > 0 and vehicle:get_mode() == 4 then
+      local p = ahrs:get_relative_position_NED_origin()
+      if p then
+        tgt = {p:x(), p:y()}; mode_run = math.floor(want); t0 = millis():tofloat() * 0.001; ilat = 0; alp = 0
+        param:set('SIM_WIND_SPD', 0)
+        gcs:send_text(6, string.format('wind run %d start', mode_run))
+      end
+    end
+    return update, 100
+  end
+  local t = millis():tofloat() * 0.001 - t0
+  local gi = math.floor(t / GDT) + 1
+  if gi > #GUSTS or want == 0 then
+    param:set('SIM_WIND_SPD', 0); thrusters(0); mode_run = 0
+    gcs:send_text(6, 'wind run done')
+    return update, 100
+  end
+  local wnd = GUSTS[gi]
+  param:set('SIM_WIND_SPD', wnd)
+
+  local p = ahrs:get_relative_position_NED_origin(); local v = ahrs:get_velocity_NED()
+  if not p or not v then return update, 20 end
+  local e, ve = p:y() - tgt[2], v:y()
+  local n, vn = p:x() - tgt[1], v:x()
+  ilat = clamp(ilat + e * DT, -15, 15)
+  local ac = -KP * e - KD * ve - KI * ilat              -- lateral acceleration demand (m/s^2, +east)
+  local an = -KPN * n - KDN * vn
+  local F = 0
+  local a = DT / (TAU + DT)
+  alp = alp + a * (ac - alp)                            -- low-pass part
+  if mode_run == 2 then
+    F = clamp(MASS * (ac - alp), -2 * F_MOT, 2 * F_MOT) -- high-pass part as side force
+  end
+  local aroll = ac - F / MASS                           -- whatever the thrusters don't cover goes to roll
+  local roll = math.deg(math.atan(aroll / G))
+  local pitch = -math.deg(math.atan(an / G))
+  roll = clamp(roll, -25, 25); pitch = clamp(pitch, -15, 15)
+  local alt = -p:z()
+  local cr = clamp(0.8 * (ALT_T - alt), -1, 1)
+  vehicle:set_target_angle_and_climbrate(roll, pitch, 0, cr, false, 0)
+  thrusters(F)
+  logger:write('WRJ', 'T,Wnd,E,VE,Ac,Alp,F,Rl', 'ffffffff', t, wnd, e, ve, ac, alp, F, roll)
+  return update, 20
+end
+
+gcs:send_text(6, 'split.lua loaded')
+return update, 1000
