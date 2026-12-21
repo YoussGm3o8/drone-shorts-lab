@@ -26,3 +26,11 @@ python3 thrusters/fly_wind.py split     # frequency split, side thrusters (KP 6)
 python3 thrusters/analyze_wind.py tilt tilt_hi split
 python3 aero/fly_aero.py airshow       # short 9: plane_aerobatics.lua flies Schedules/AirShow.txt in ArduPlane SITL (plane-3d)
 python3 aero/analyze_aero.py airshow   # short 9: splits the log into tricks, writes series.npz and tricks.json
+# short 10 needs a SITL build of ArduPlane with PR #32070 on top (four commits by rubenp02):
+#   git -C $ARDUPILOT_DIR worktree add /root/ap_lacc -b lacc && cd /root/ap_lacc
+#   git fetch https://github.com/ArduPilot/ardupilot pull/32070/head && git cherry-pick <the PR's 4 commits>
+#   git submodule update --init --recursive && ./waf configure --board sitl && ./waf plane
+# fly_lacc.py reads LACC_AP (not ARDUPILOT_DIR, which the env script points at the stock build)
+LACC_AP=/root/ap_lacc python3 lacc/fly_lacc.py off        # NAVL1_LACC_K_TC 0: the stock bank formula
+LACC_AP=/root/ap_lacc INST=1 python3 lacc/fly_lacc.py on  # NAVL1_LACC_K_TC 4: the PR learns K
+python3 lacc/analyze_lacc.py off; python3 lacc/analyze_lacc.py on

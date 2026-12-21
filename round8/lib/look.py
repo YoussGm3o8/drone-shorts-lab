@@ -72,6 +72,9 @@ STYLES = {
     'morning': dict(zen=(60, 105, 185), mid=(150, 175, 215), hor=(250, 215, 175), below=(160, 150, 140), sun=(255, 225, 170), glow=0.85, sun_e=10, sun_a=30,
                     cloud=0.4, cloud_lit=(255, 225, 200), cloud_dark=(150, 150, 175), haze_d=600, haze_col=(215, 205, 200),
                     grade=dict(lift=(0.01, 0.0, 0.02), gain=(1.04, 1.0, 0.95), sat=1.08, contrast=1.06), light=((1.0, 0.86, 0.68), 1.3), amb='0.5 0.5 0.55 1'),
+    'desert': dict(zen=(44, 96, 178), mid=(118, 160, 214), hor=(238, 214, 182), below=(180, 150, 120), sun=(255, 236, 196), glow=0.7, sun_e=24, sun_a=250,
+                   cloud=0.22, cloud_lit=(255, 240, 222), cloud_dark=(190, 170, 170), haze_d=1300, haze_col=(232, 206, 176),
+                   grade=dict(lift=(0.01, 0.0, 0.0), gain=(1.05, 1.0, 0.94), sat=1.1, contrast=1.07), light=((1.0, 0.88, 0.72), 1.35), amb='0.56 0.5 0.47 1'),
 }
 
 def world_light(style):

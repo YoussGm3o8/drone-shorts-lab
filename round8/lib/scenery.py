@@ -139,6 +139,12 @@ def make_tex(name, size=512):
         # calm alpine lake: deep teal, long soft wind streaks, very low contrast so it doesn't tile visibly
         n = vnoise(x * 2, y * 2, 13, 5); m = vnoise(x * 3, y * 30, 14, 4); f = vnoise(x * 40, y * 40, 15, 2)
         img = np.array([30, 78, 92.]) + (n[..., None] - 0.5) * np.array([10, 18, 18]) + (m[..., None] - 0.5) * np.array([14, 22, 24]) + (f[..., None] - 0.5) * 6
+    elif name == 'sand.png':
+        # desert floor: warm tan sand, faint wind ripples, darker grit and a few pale salt patches
+        n = vnoise(x * 3, y * 3, 41, 6); r = vnoise(x * 6, y * 60, 42, 3); g = vnoise(x * 50, y * 50, 43, 2)
+        img = np.array([196, 150, 104.]) + (n[..., None] - 0.5) * np.array([40, 34, 28]) + (r[..., None] - 0.5) * 14 + (g[..., None] - 0.5) * 22
+        k = np.clip((vnoise(x * 2, y * 2, 44, 4) - 0.62) * 5, 0, 1)[..., None] * 0.35
+        img = img * (1 - k) + np.array([226, 204, 172.]) * k
     elif name == 'alp.png':
         # alpine rock with snow fields: grey-brown rock, snow where the noise is high
         n = vnoise(x * 3, y * 3, 25, 6); r = vnoise(x * 20, y * 20, 26, 3); k = np.clip((n - 0.52) * 6, 0, 1)[..., None]
@@ -282,4 +288,95 @@ def forest_on(seed, r0, r1, n, zfn, h=(14, 24), zmax=420.0, z_min=1.0):
         z = float(zfn(x, y))
         if z < z_min or z > zmax: continue
         out += pine(f'pf{seed}_{i}', round(x, 1), round(y, 1), rng.uniform(*h), (0.07, 0.17 + 0.05 * rng.random(), 0.1)).replace(f'<pose>{round(x, 1)} {round(y, 1)} 0 0 0 0</pose>', f'<pose>{round(x, 1)} {round(y, 1)} {z - 0.5:.1f} 0 0 0</pose>', 1)
+    return out
+
+def desert(name, seed=10, r_flat=520.0, r_out=9000.0, n_mesa=26, tex='mesa_grad.png'):
+    """open desert floor (the ground plane shows inside r_flat) with flat-topped mesas and buttes from ~0.8 to 6 km,
+    sandstone strata in bands that follow height (mesa_grad.png), talus slopes at their feet."""
+    rng = np.random.default_rng(seed)
+    M = []
+    for i in range(n_mesa):
+        a = rng.uniform(0, 2 * math.pi); r = rng.uniform(900, 6000) if i > 5 else rng.uniform(800, 1600)
+        M.append((r * math.cos(a), r * math.sin(a), rng.uniform(90, 520) * (0.4 if r < 1200 else 1.0), rng.uniform(140, 420) * (1 + r / 6000), rng.uniform(0, 6.28)))
+    rs = np.r_[np.linspace(r_flat * 0.95, r_flat * 1.5, 10), np.geomspace(r_flat * 1.55, r_out, 120)]
+    th = np.linspace(0, 2 * math.pi, 1081)
+    Rr, T = np.meshgrid(rs, th, indexing='ij'); X = Rr * np.cos(T); Y = Rr * np.sin(T)
+    def zfun(X, Y):
+        r = np.hypot(X, Y)
+        z = -0.3 + 6 * (_fbm(X, Y, seed) * 0.5 + 0.5) * np.clip((r - r_flat) / 400, 0, 1)
+        for (mx, my, rp, h, ph) in M:
+            d = np.hypot(X - mx, Y - my); ang = np.arctan2(Y - my, X - mx)
+            wob = 1 + 0.18 * np.sin(3 * ang + ph) + 0.1 * np.sin(7 * ang + 2 * ph) + 0.05 * np.sin(13 * ang + ph)
+            u = d / (rp * wob)
+            cap = np.clip((1.06 - u) / 0.08, 0, 1)                                   # steep cliff band
+            talus = np.clip((1.45 - u) / 0.4, 0, 1) ** 2 * 0.28                      # scree apron
+            step = np.clip((0.78 - u) / 0.05, 0, 1) * 0.12                           # a second, higher tier
+            z = np.maximum(z, h * (np.maximum(cap ** 0.6, talus) + step * (ph > 3)))
+        return z
+    Z = zfun(X, Y)
+    nx, ny = X.shape; p = MESH / f'{name}.obj'
+    gx, gy = np.gradient(Z, axis=0), np.gradient(Z, axis=1)
+    N = np.cross(np.dstack([np.gradient(X, axis=0), np.gradient(Y, axis=0), gx]), np.dstack([np.gradient(X, axis=1), np.gradient(Y, axis=1), gy]))
+    N /= np.linalg.norm(N, axis=2, keepdims=True); N *= np.sign(N[..., 2:3] + 1e-9)
+    V = np.clip(Z / 620.0 + 0.004, 0.003, 0.997)
+    U = (X + Y) / 500.0
+    with open(p, 'w') as f:
+        for i in range(nx):
+            for j in range(ny): f.write(f'v {X[i,j]:.1f} {Y[i,j]:.1f} {Z[i,j]:.2f}\n')
+        for i in range(nx):
+            for j in range(ny): f.write(f'vt {U[i,j]:.4f} {V[i,j]:.4f}\n')
+        for i in range(nx):
+            for j in range(ny): f.write(f'vn {N[i,j,0]:.4f} {N[i,j,1]:.4f} {N[i,j,2]:.4f}\n')
+        for i in range(nx - 1):
+            for j in range(ny - 1):
+                a = i * ny + j + 1; b = (i + 1) * ny + j + 1; c = (i + 1) * ny + j + 2; d = i * ny + j + 2
+                f.write(f'f {a}/{a}/{a} {b}/{b}/{b} {c}/{c}/{c}\nf {a}/{a}/{a} {c}/{c}/{c} {d}/{d}/{d}\n')
+    _mesa_grad(tex)
+    return (f'<model name="{name}"><static>true</static><link name="l"><visual name="v"><cast_shadows>false</cast_shadows>'
+            f'<geometry><mesh><uri>{p}</uri></mesh></geometry>{tex_mat(tex)}</visual></link></model>')
+
+def _mesa_grad(name):
+    p = TEX / name
+    if p.exists(): return
+    from PIL import Image, ImageFilter
+    H_, W_ = 1024, 512
+    v, u = np.mgrid[0:H_, 0:W_] / np.array([H_, W_])[:, None, None]
+    h = 1 - v
+    wob = (vnoise(u * 6, h * 2, 91, 4) - 0.5) * 0.012
+    hh = h + wob
+    sand = np.array([196, 148, 100.]) + (vnoise(u * 40, h * 40, 92, 3)[..., None] - 0.5) * 24
+    # sandstone strata: alternating red, orange and cream bands of uneven thickness
+    rng = np.random.default_rng(93); edges = np.cumsum(rng.uniform(0.012, 0.05, 80)); cols = []
+    pal = [(172, 80, 48), (184, 92, 55), (194, 104, 62), (166, 74, 46), (180, 88, 52), (202, 120, 74), (214, 150, 104)]
+    wt = np.array([5, 6, 5, 4, 6, 3, 1.0]); wt /= wt.sum()
+    k = np.searchsorted(edges, hh)
+    lut = np.array([pal[rng.choice(len(pal), p=wt)] for _ in range(len(edges) + 1)], float)
+    rock = lut[np.clip(k, 0, len(lut) - 1)] + (vnoise(u * 30, h * 160, 94, 3)[..., None] - 0.5) * 22
+    rock *= (0.9 + 0.2 * vnoise(u * 10, h * 10, 95, 3))[..., None]
+    # desert varnish: dark streaks running down the cliff faces
+    streak = np.clip((vnoise(u * 90, h * 2.5, 96, 3) - 0.45) * 2.2, 0, 1) * np.clip((vnoise(u * 7, h * 4, 97, 2) - 0.3) * 2, 0, 1)
+    rock *= (1 - 0.32 * streak)[..., None]
+    t = np.clip((h - 0.012) / 0.03, 0, 1)[..., None]
+    img = sand * (1 - t) + rock * t
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)).save(p)
+
+def blob_obj():
+    p = MESH / 'blob.obj'
+    if not p.exists():
+        import trimesh
+        m = trimesh.creation.icosphere(subdivisions=2, radius=1.0); m.export(str(p), include_normals=True)
+    return str(p)
+
+def shrubs(seed, r0, r1, n, keep_out=None, h=(1.2, 2.6)):
+    """juniper and sage clumps on the desert floor: a few squashed blobs each."""
+    rng = np.random.default_rng(seed); out = ''; b = blob_obj()
+    for i in range(n):
+        a = rng.uniform(0, 2 * math.pi); r = r0 + (r1 - r0) * math.sqrt(rng.random()); x, y = r * math.cos(a), r * math.sin(a)
+        if keep_out and keep_out(x, y): continue
+        g = 0.2 + 0.09 * rng.random(); hh = rng.uniform(*h); vis = ''
+        for k in range(3):
+            ox, oy = rng.normal(0, hh * 0.35, 2); rr = hh * rng.uniform(0.45, 0.7)
+            c = (g * 0.82, g, g * 0.6) if k else (g * 0.7, g * 0.86, g * 0.55)
+            vis += f'<visual name="b{k}"><pose>{ox:.2f} {oy:.2f} {rr * 0.55:.2f} 0 0 0</pose><geometry><mesh><uri>{b}</uri><scale>{rr:.2f} {rr:.2f} {rr * 0.75:.2f}</scale></mesh></geometry>{mat(c, rough=0.95)}</visual>'
+        out += f'<model name="sb{seed}_{i}"><static>true</static><pose>{x:.1f} {y:.1f} 0 0 0 0</pose><link name="l">{vis}</link></model>'
     return out
