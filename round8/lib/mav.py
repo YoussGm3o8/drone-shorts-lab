@@ -45,7 +45,7 @@ class V:
         for mid, h in ((M.MAVLINK_MSG_ID_GLOBAL_POSITION_INT, hz), (M.MAVLINK_MSG_ID_LOCAL_POSITION_NED, hz), (M.MAVLINK_MSG_ID_ATTITUDE, hz), (M.MAVLINK_MSG_ID_SYSTEM_TIME, 10), (M.MAVLINK_MSG_ID_EKF_STATUS_REPORT, 5), (M.MAVLINK_MSG_ID_SERVO_OUTPUT_RAW, hz)):
             self.c.mav.command_long_send(self.c.target_system, self.c.target_component, M.MAV_CMD_SET_MESSAGE_INTERVAL, 0, mid, int(1e6 / h), 0, 0, 0, 0, 0)
     def mode(self, name):
-        mid = self.c.mode_mapping()[name]
+        mid = name if isinstance(name, int) else self.c.mode_mapping()[name]
         for _ in range(10):
             self.c.mav.set_mode_send(self.c.target_system, M.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED, mid)
             if self.wait(lambda: self.get('HEARTBEAT') and self.get('HEARTBEAT').custom_mode == mid, 2): return True

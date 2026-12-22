@@ -1,6 +1,6 @@
 # How these shorts are made
 
-This is the playbook behind the drone shorts in this repo: where every asset, sound and frame comes from, how the flights are run, and what I learned from feedback. It's meant as a starting point for the next batch. Round 8 (`round8/`) is the most complete example, so the file paths below point there.
+This is the playbook behind the drone shorts in this repo: where every asset, sound and frame comes from, how the flights are run, and what I learned from feedback. It's meant as a starting point for the next batch. Round 8 (`round8/`) is the most complete example, so the file paths below point there. Round 9 (`round9/`) keeps the flights and the music and UI ideas but draws the logs with three.js in headless Chromium instead of Gazebo: faster, no GPU or X display, a softer toy-world look. Its setup and gotchas are in `round9/README.md`.
 
 Everything in the videos is made from code. There's no stock footage, no stock music, no 3D models downloaded from the web, and no AI video generation. That keeps every frame honest (the drone really flew that path in ArduPilot SITL) and every asset free to publish.
 

@@ -1,0 +1,8 @@
+renders_wii/
+out/
+runs/
+assets/
+wii/node_modules
+wii/package-lock.json
+*.pkl
+__pycache__/
