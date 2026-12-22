@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf8"><style>@font-face{font-family:'M PLUS Rounded 1c';font-weight:500;src:url(/FONTS/MPLUSRounded1c-Medium.ttf)}@font-face{font-family:'M PLUS Rounded 1c';font-weight:700;src:url(/FONTS/MPLUSRounded1c-Bold.ttf)}@font-face{font-family:'M PLUS Rounded 1c';font-weight:800;src:url(/FONTS/MPLUSRounded1c-ExtraBold.ttf)}@font-face{font-family:'M PLUS Rounded 1c';font-weight:900;src:url(/FONTS/MPLUSRounded1c-Black.ttf)}body{margin:0;background:#222;font-family:'M PLUS Rounded 1c'}</style>
+<script type="importmap">{"imports":{"three":"/THREE/build/three.module.js","three/addons/":"/THREE/examples/jsm/"}}</script>
+<script type="module">
+const q = new URLSearchParams(location.search);
+try {
+  await Promise.all(['500','700','800','900'].map(w => document.fonts.load(`${w} 40px "M PLUS Rounded 1c"`)));
+  const { Stage, G } = await import('./core.js'); const m = await import(q.get('m')); const st = new Stage(); const S = await m.default(st);
+  window.S = S; window.meta = { dur: S.dur, fps: S.fps || 30, sfx: S.sfx || [], cues: S.cues || {}, hum: S.hum || [] };
+  const url = c => c.toDataURL('image/jpeg', .93);
+  window.frame = i => { st.begin(); S.frame(i / meta.fps, i); return url(st.out); };
+  window.still = name => { st.begin(); S.stills[name](); return url(st.out); };
+  window.ready = 1;
+} catch (e) { console.error(e.stack || e); window.fail = String(e); }
+</script>

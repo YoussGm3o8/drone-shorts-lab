@@ -1,0 +1,6 @@
+runs/
+out/
+__pycache__/
+node_modules
+chrome-headless-shell
+*.mp4
