@@ -198,12 +198,16 @@ def sailboat_wii():
 # ---------------------------------------------------------------- fish blimp (SITL Blimp, 4 flapping fins)
 def blimp_wii():
     """0.5 m wide toy fish blimp, the size of SIM_Blimp (radius 0.25 m). Four fin parts, each hinged where the sim
-    puts its fin: fin0 tail fluke (pushes forward), fin1 chin fin (pushes back), both about body y; fin2 right and fin3
-    left side paddles (push left / right), about body z. Original design."""
+    puts its fin: fin0 tail fluke at the back and fin1 chin fin at the front (both turn about body y, so their push
+    swings between forward/back and up/down, like the sim's Fx/Fz), fin2 right and fin3 left (about body z, push
+    swings between sideways and forward/back, like Fy/Fx). Every fin hinges on something solid: the tail on a
+    tapered tail stalk, the chin fin on the nose of a keel gondola, the side fins on round shoulder bosses.
+    Original design."""
     TEAL = (0.22, 0.66, 0.86); CREAM = (1.0, 0.95, 0.84); CORAL = (1.0, 0.50, 0.34); INK_ = (0.10, 0.12, 0.18)
     r = Rig('blimp_wii', dict(skin=M(TEAL, 0.18, 0.0, 0.95), belly=M(CREAM, 0.3, 0.0, 0.8), fin=M(CORAL, 0.35, 0.0, 0.7),
                               eye=M((1, 1, 1), 0.1, 0.0, 1.0), pupil=M(INK_, 0.1, 0.0, 1.0), pod=M((0.96, 0.96, 0.97), 0.3),
                               dark=M((0.24, 0.25, 0.30), 0.4, 0.2, 0.6), led=E((0.3, 1.0, 0.5), (0.25, 0.9, 0.4)), glint=E((1, 1, 1), (0.9, 0.9, 0.9)), stripe=M((0.98, 0.84, 0.30), 0.3, 0.0, 0.8)))
+    TAIL = (-0.47, 0, 0.0); CHIN = (0.27, 0, -0.262); SIDE = (0.02, 0.262, -0.04)
     def body(p):
         x, y, z = X(p), Y(p), Z(p)
         rr = 0.25 * np.sqrt(np.clip(1 - ((x - 0.04) / 0.46) ** 2, 0, 1)) ** 0.85         # plump front, tapering tail
@@ -211,11 +215,17 @@ def blimp_wii():
         d = (np.hypot(y, z * 1.04) - rr) * 0.9
         d = np.maximum(d, -(x + 0.43)); d = np.maximum(d, x - 0.50)
         d = S.smin(d, S.slab(S.poly2d(X(p), Z(p), [(0.10, 0.18), (-0.18, 0.18), (-0.24, 0.30), (0.02, 0.30)]), Y(p), 0.012, 0.010), 0.04)   # dorsal fin
+        d = S.smin(d, S.round_cone(p, (-0.30, 0, 0.0), (TAIL[0] + 0.012, 0, 0.0), 0.075, 0.022), 0.05)                      # tail stalk to the fluke hinge
+        for sy in (-1, 1):                                                                                                   # shoulder bosses for the side fins
+            d = S.smin(d, S.sphere(p, (SIDE[0], sy * (SIDE[1] - 0.012), SIDE[2]), 0.034), 0.03)
         return d
-    LO, HI = (-0.46, -0.27, -0.27), (0.52, 0.27, 0.33)
-    sk = S.mesh(body, LO, HI, 0.006)
-    bel = decal(body, lambda p: Z(p) + 0.06 - 0.03 * np.cos(X(p) * 5), LO, HI, 0.006, lift=0.003)
-    strp = decal(body, lambda p: np.abs(X(p) + 0.12 + 0.05 * Z(p)) - 0.025, LO, HI, 0.006, lift=0.003)
+    LO, HI = (-0.50, -0.30, -0.27), (0.52, 0.30, 0.33)
+    sk = S.mesh(body, LO, HI, 0.004)
+    def paint(c):          # 0 skin, 1 cream belly (a gentle wave), 2 yellow band
+        x, z = c[:, 0], c[:, 2]
+        lab = np.where(z + 0.06 - 0.03 * np.cos(x * 5) < 0, 1, 0)
+        return np.where(np.abs(x + 0.12 + 0.05 * z) < 0.025, 2, lab)
+    sk_, bel, strp = S.split(sk, paint, 3)
     eyes, pups, glints = [], [], []
     for sy in (-1, 1):
         c = np.array([0.30, sy * 0.175, 0.08])
@@ -225,32 +235,39 @@ def blimp_wii():
         gc = pc + [0.018, sy * 0.020, 0.014]
         glints.append(S.mesh(lambda p, c=gc: S.sphere(p, c, 0.008), gc - 0.015, gc + 0.015, 0.002))
     mouth = S.mesh(lambda p: S.torus(p, (0.49, 0, -0.03), 0.028, 0.008, axis=0), (0.45, -0.05, -0.07), (0.53, 0.05, 0.01), 0.003)
-    def pod(p): return S.smin(S.round_box(p, (0.04, 0, -0.27), (0.07, 0.04, 0.025), 0.02), S.capsule(p, (0.04, 0, -0.24), (0.04, 0, -0.20), 0.012), 0.015)
-    pd = S.mesh(pod, (-0.05, -0.06, -0.31), (0.13, 0.06, -0.18), 0.004)
-    led = S.mesh(lambda p: S.sphere(p, (0.115, 0, -0.27), 0.008), (0.10, -0.015, -0.285), (0.13, 0.015, -0.255), 0.002)
-    r.add('base', dict(skin=[sk], belly=[bel], stripe=[strp], eye=eyes, pupil=pups + [mouth], pod=[pd], led=[led], glint=glints))
-    # fins: flat coral paddles with a rounded tip; each built at its hinge, spar in dark
+    # keel gondola: a pod slung on a wide pylon that grows out of the belly, its rounded nose is the chin fin's hinge
+    def pod(p):
+        g = S.round_cone(p, (0.0, 0, -0.262), (CHIN[0] - 0.014, 0, CHIN[2]), 0.032, 0.016)
+        g = np.maximum(g, -(Z(p) + 0.30))
+        pyl = S.slab(S.poly2d(X(p), Z(p), [(-0.02, -0.255), (0.22, -0.255), (0.17, -0.20), (0.02, -0.20)]), Y(p), 0.012, 0.008)
+        return S.smin(g, pyl, 0.02)
+    pd = S.mesh(pod, (-0.07, -0.05, -0.31), (0.31, 0.05, -0.18), 0.003)
+    led = S.mesh(lambda p: S.sphere(p, (0.07, 0, -0.288), 0.007), (0.055, -0.015, -0.30), (0.085, 0.015, -0.27), 0.002)
+    r.add('base', dict(skin=[sk_], belly=[bel], stripe=[strp], eye=eyes, pupil=pups + [mouth], pod=[pd], led=[led], glint=glints))
     def fluke(P, L, span, back=True):
+        """flat tail-style fin along -x (back) or +x, forked tip, plate in the x-y plane."""
         P = np.asarray(P, float); sx = -1 if back else 1
         def f(p):
             u = (X(p) - P[0]) * sx; v = Y(p) - P[1]
-            pts = [(0.0, -0.03), (0.0, 0.03), (L, span / 2), (L * 0.78, 0.0), (L, -span / 2)]
-            return S.slab(S.poly2d(u, v, pts), Z(p) - P[2], 0.006, 0.005)
+            pts = [(0.0, -0.022), (0.0, 0.022), (L * 0.35, 0.05), (L, span / 2), (L * 0.80, 0.0), (L, -span / 2), (L * 0.35, -0.05)]
+            return S.slab(S.poly2d(u, v, pts), Z(p) - P[2], 0.005, 0.004)
         lo = P + (-L - 0.02 if back else -0.02, -span / 2 - 0.02, -0.02); hi = P + (0.02 if back else L + 0.02, span / 2 + 0.02, 0.02)
-        return S.mesh(f, lo, hi, 0.004, smooth=2)
-    def paddle_side(P, L, chord, sy):
+        return S.mesh(f, lo, hi, 0.003, smooth=2)
+    def pectoral(P, L, sy):
+        """side fin along +-y, swept back, plate in the y-z plane, rounded tip."""
         P = np.asarray(P, float)
         def f(p):
             u = (Y(p) - P[1]) * sy; v = Z(p) - P[2]
-            pts = [(0.0, -0.03), (0.0, 0.03), (L, chord / 2), (L, -chord / 2)]
-            return S.smin(S.slab(S.poly2d(u, v, pts), X(p) - P[0], 0.006, 0.005), np.hypot(u - L, v) - chord / 2, 0.01)
-        lo = P + (-0.02, -L - 0.08 if sy < 0 else -0.02, -chord / 2 - 0.03); hi = P + (0.02, 0.02 if sy < 0 else L + 0.08, chord / 2 + 0.03)
-        return S.mesh(f, lo, hi, 0.004, smooth=2)
-    hinge = lambda P, ax: S.mesh(lambda p: S.cyl(p, P, 0.012, 0.03, axis=ax, rr=0.006), np.asarray(P) - 0.04, np.asarray(P) + 0.04, 0.003)
-    r.add('fin0', dict(fin=[fluke((-0.42, 0, 0.0), 0.20, 0.30)], dark=[hinge((-0.42, 0, 0.0), 1)]), pivot=(-0.42, 0, 0.0), axis=(0, 1, 0))
-    r.add('fin1', dict(fin=[fluke((0.24, 0, -0.27), 0.13, 0.18, back=False)], dark=[hinge((0.24, 0, -0.27), 1)]), pivot=(0.24, 0, -0.27), axis=(0, 1, 0))
-    r.add('fin2', dict(fin=[paddle_side((0.02, -0.235, -0.04), 0.14, 0.11, -1)], dark=[hinge((0.02, -0.235, -0.04), 2)]), pivot=(0.02, -0.235, -0.04), axis=(0, 0, 1))
-    r.add('fin3', dict(fin=[paddle_side((0.02, 0.235, -0.04), 0.14, 0.11, 1)], dark=[hinge((0.02, 0.235, -0.04), 2)]), pivot=(0.02, 0.235, -0.04), axis=(0, 0, 1))
+            pts = [(0.0, -0.040), (0.0, 0.040), (L * 0.55, 0.050), (L, 0.030), (L, -0.012), (L * 0.6, -0.042)]
+            return S.slab(S.poly2d(u, v, pts), X(p) - P[0], 0.005, 0.004)
+        lo = P + (-0.02, -L - 0.03 if sy < 0 else -0.02, -0.07); hi = P + (0.02, 0.02 if sy < 0 else L + 0.03, 0.07)
+        return S.mesh(f, lo, hi, 0.003, smooth=2)
+    hinge = lambda P, ax: S.mesh(lambda p: S.cyl(p, P, 0.010, 0.022, axis=ax, rr=0.005), np.asarray(P) - 0.03, np.asarray(P) + 0.03, 0.002)
+    r.add('fin0', dict(fin=[fluke(TAIL, 0.19, 0.28)], dark=[hinge(TAIL, 1)]), pivot=TAIL, axis=(0, 1, 0))
+    r.add('fin1', dict(fin=[fluke(CHIN, 0.12, 0.15, back=False)], dark=[hinge(CHIN, 1)]), pivot=CHIN, axis=(0, 1, 0))
+    for nm, sy in (('fin2', -1), ('fin3', 1)):
+        P = (SIDE[0], sy * SIDE[1], SIDE[2])
+        r.add(nm, dict(fin=[pectoral(P, 0.15, sy)], dark=[hinge(P, 2)]), pivot=P, axis=(0, 0, 1))
     return r.save()
 
 # ---------------------------------------------------------------- balance bot (SITL balancebot: inverted pendulum, r_w 0.05 m)

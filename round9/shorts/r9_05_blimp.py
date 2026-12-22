@@ -19,14 +19,14 @@ NAME = 'r9_05_blimp'
 RUN = s9.Run('blimp', extra=('FINO', 'FINI'))
 T0 = RUN.t('Arming motors')
 BPM = 96; BEAT = 60 / BPM
-ZOFF = 0.31                                              # log height is the c.g. over home; the pod rests on the mat
+ZOFF = 0.32                                              # log height is the c.g. over home; the pod rests on the mat
 FREQ = 3.0
 def bp(ts): p = RUN.pos(np.atleast_1d(ts)).copy(); p[:, 2] += ZOFF; return p
 def amp(ts, f): return RUN.s('FINO', f'F{f + 1}A', ts)
 def off(ts, f): return RUN.s('FINO', f'F{f + 1}O', ts)
 def ease(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 FIN_NAME = ['TAIL FIN', 'CHIN FIN', 'RIGHT FIN', 'LEFT FIN']
-FIN_PT = [(-0.55, 0, 0.0), (0.30, 0, -0.30), (0.02, -0.33, -0.04), (0.02, 0.33, -0.04)]
+FIN_PT = [(-0.58, 0, 0.0), (0.34, 0, -0.29), (0.02, -0.33, -0.04), (0.02, 0.33, -0.04)]
 CORNERS = np.array([[0.0, 0.0], [0.0, 3.40], [3.36, 3.37], [3.31, 0.0]])
 LEGS = [(79.0, 102.0), (108.0, 132.0), (140.0, 163.0), (170.0, 194.0)]
 
@@ -99,7 +99,7 @@ ANG = []
 for f in range(4):
     a_ = (amp(ts, f) * np.cos(ph) + off(ts, f)) * math.radians(45) + math.radians(13.5)
     ANG.append(np.where(armed, a_, 0.0))
-ang = dict(fin0=ANG[0], fin1=-ANG[1], fin2=-ANG[2], fin3=ANG[3])
+ang = dict(fin0=ANG[0], fin1=ANG[1], fin2=-ANG[2], fin3=ANG[3])   # tail and chin fin turn the same way, as in the sim
 ents = FISH.entries('fish', P, Rb, ang=ang)
 def static(tag, xy, z=0.0, yaw_=0.0):
     q = Rot.from_euler('z', yaw_).as_quat()
