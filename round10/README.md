@@ -13,7 +13,7 @@ Every flight is a real ArduPilot 4.7.3 SITL run, and the numbers on screen come 
 | 5 | Hold your hat: 30 or 60 degrees of lean in a storm | Loiter and attitude control by Leonard Hall and Randy Mackay | `shorts/hurricane.js` | `flights/fly_wind.py` |
 | 6 | The upside down lawn mower | Inverted helicopter flight by Andrew Tridgell (2017), in auto missions by Bill Geyer (2024) | `shorts/mower.js` | `flights/fly_mow.py` |
 | 7 | Lost in the candy forest: RTL or SmartRTL | SmartRTL by Sebastian Quilter (2017) | `shorts/crumbs.js` | `flights/fly_srtl.py` |
-| 8 | Robot dog agility show | `quadruped.lua` and the walking robot simulation by Ashvath (2020), PyBullet examples by Andrew Tridgell (2020) | `shorts/dog.js` | `flights/fly_dog.py` |
+| 8 | Robot dog agility show | Rover driving `flights/dogwalk.lua`, based on `quadruped.lua`; that and the walking robot simulation by Ashvath (2020), PyBullet examples by Andrew Tridgell (2020) | `shorts/dog.js` | `flights/fly_dog.py` |
 | 9 | Pirate drone against a GPS jammer | `copter-deadreckon-home.lua` by Randy Mackay (2022) | `shorts/blind.js` | `flights/fly_blind.py` |
 | 10 | Do you speak drone? | Tone alarm by Randy Mackay (2013) and Jonathan Challinger, throw mode by Paul Riseborough (2015), lost drone alarm by svefro and Randy Mackay (2015) | `shorts/quiz.js` | `flights/fly_beeps.py` |
 
@@ -24,7 +24,7 @@ Every flight is a real ArduPilot 4.7.3 SITL run, and the numbers on screen come 
 - `shorts/` one file per short: world, shots, cameras, characters, captions and sound cues, all driven by the track
 - `engine/` the renderer: `core.js` (three.js stage, soft shadows, ambient occlusion, glow, antialiasing), `world.js` (skies, clouds, trees, water), `toys.js` (vehicles, people, animals), `geo.js` / `kit.js` (rounded shapes, instancing), `ui.js` (captions, tags, scoreboards inside the Shorts safe area), `render.mjs` (headless Chromium, one image per frame)
 - `music/` one composed track per short, following the cuts. `lib10/sfx.py` is the synth and the sound effects, `lib10/mml.py` plays ArduPilot's own tune strings
-- `lib10/sim.py` SITL helpers, `lib10/dogsim.py` the dog's physics
+- `lib10/sim.py` SITL helpers, `lib10/dogsim.py` the dog's physics, `lib10/dogbot.py` its body
 - `tools/` export a run, mix and encode
 
 ## Run it
@@ -47,9 +47,9 @@ That writes `out/limbo.mp4`. No GPU needed. It takes about 25 minutes on 4 CPU c
 - **Keepy-uppy:** the ball is calculated by the flight script from the drone's live position, speed and lean. It doesn't push back on the drone.
 - **Limbo:** the bar that gets hit falls by animation. SITL doesn't model ground effect, which would make 29 cm harder for real.
 - **Hold your hat:** the two drones were flown separately. The farm, the roof and the twister are animated, only the wind on the drones is simulated.
-- **Mower:** the grass is cut where the rotor's path goes over it, it's not physics.
+- **Mower:** the grass is cut where the rotor's path goes over it, it's not physics. The gnome stands beside the flown line, with the cut in its hat at the rotor's height.
 - **Candy forest:** the forest is drawn around the real path. RTL really does fly through where the tower stands, the crash itself is animated.
-- **Robot dog:** the walking and the ball hits are PyBullet physics. The turtle, the judges and the cannons are animated. `quadruped.lua` turned the wrong way with this robot model, so `fly_dog.py` flips one sign in a copy of it.
+- **Robot dog:** the walking and the ball hits are PyBullet physics. The turtle, the judges and the dog's head and tail are animated. The first version used `quadruped.lua` with its spider-like robot, and the feet slid about 11.6 m for every metre walked. This one has legs under the body, soft paws and its own walking script, and slides about 0.4 m per metre. The ball speeds are picked so it can take them: with harder throws it fell over in some runs.
 - **Blindfolded:** GPS is switched off with a simulator parameter, no jamming is modelled. The kraken is animated.
 - **Quiz:** the throw and the low battery landing are one flight. Buzz isn't an ArduPilot developer.
 
