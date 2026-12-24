@@ -1,0 +1,79 @@
+name = "design"
+
+[mass]
+min_kg = 0.799
+max_kg = 1.299
+payload_position_m = [-0.0196, 0.0, 0.093]
+
+[aero]
+cruise_ms = 15.6
+airspeed_min_ms = 13.9
+cd0 = 0.02
+body_drag_area_m2 = 0.00262
+airspeed_max_ms = 24.0
+
+[motor]
+kv = 1750.0
+mass_kg = 0.0325
+stator_diameter_mm = 23.0
+stator_height_mm = 6.0
+
+[prop]
+diameter_in = 6.0
+pitch_in = 4.0
+blades = 2
+mass_kg = 0.0037
+
+[battery]
+cells = 4
+chemistry = "liion"
+capacity_mah = 5000
+mass_kg = 0.364
+avionics_w = 5.0
+c_rating = 5
+
+[esc]
+current_a = 25
+
+[[wings]]
+span_m = 1.036
+area_m2 = 0.179
+incidence_deg = 2.0
+position_m = [-0.0079, 0.0, 0.0]
+mass_kg = 0.1373
+
+[[wings]]
+span_m = 0.414
+area_m2 = 0.044
+position_m = [-0.3809, 0.0, 0.0]
+mass_kg = 0.0247
+incidence_deg = 0.0
+
+[[wings]]
+span_m = 0.173
+area_m2 = 0.0176
+position_m = [-0.3809, 0.0, -0.069]
+mass_kg = 0.0137
+incidence_deg = 0.0
+dihedral_deg = 90.0
+
+[[surfaces]]
+type = "aileron"
+wing = 0
+span_fraction = [0.45, 0.9]
+chord_fraction = 0.25
+max_deg = 20.0
+
+[[surfaces]]
+type = "elevator"
+wing = 1
+span_fraction = [0.0, 0.95]
+chord_fraction = 0.35
+max_deg = 22.0
+
+[[surfaces]]
+type = "rudder"
+wing = 2
+span_fraction = [0.0, 0.95]
+chord_fraction = 0.35
+max_deg = 25.0
