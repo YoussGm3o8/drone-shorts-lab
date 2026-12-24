@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf8"><script type="importmap">{"imports":{"three":"/THREE/build/three.module.js","three/addons/":"/THREE/examples/jsm/"}}</script>
+<script type="module">
+const q = new URLSearchParams(location.search), put = async (n, d) => { const r = await fetch('/put/' + n, { method: 'PUT', body: d }); if (!r.ok) throw Error('put ' + n); };
+try { const { Stage } = await import('./core.js'), B = await import('./bake.js'), F = await import('./world.js'); const st = new Stage(); if (q.get('what') === 'sky') await B.bakeClouds(st, q.get('name'), put, +(q.get('q') || 1)); else await B.bakePlants(st, q.get('name'), F, put); window.ready = 1; } catch (e) { console.error(e.stack || e); window.fail = String(e); }
+</script>

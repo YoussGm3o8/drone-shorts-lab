@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf8"><style>body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"/THREE/build/three.module.js","three/addons/":"/THREE/examples/jsm/"}}</script>
+<script type="module">
+const q = new URLSearchParams(location.search);
+try {
+  const { Stage, G } = await import('./core.js'); const m = await import(q.get('m')); const st = new Stage(); const S = await m.default(st);
+  window.S = S; window.st = st; window.WA = (await import("./world.js")).A; window.meta = { dur: S.dur, fps: S.fps || 30, sfx: S.sfx || [], cues: S.cues || {}, hum: S.hum || [] };
+  const url = c => c.toDataURL('image/jpeg', .94);
+  window.frame = i => { st.begin(); if (i > 0 && q.get('mb') !== '0') { st.dry = true; S.frame(i / meta.fps - 1 / 60, i); const p = st.prev; st.begin(); st.prev = p; } S.frame(i / meta.fps, i); return url(st.out); };
+  window.still = name => { st.begin(); S.stills[name](); return url(st.out); };
+  window.ready = 1;
+} catch (e) { console.error(e.stack || e); window.fail = String(e); }
+</script>

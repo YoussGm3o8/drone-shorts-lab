@@ -1,0 +1,40 @@
+# Mars quad: 44 inch rotors, because the air there is 1/60 of ours
+name = "mars"
+[frame]
+class = 1
+type = 1
+[mass]
+min_kg = 2.6
+max_kg = 3.0
+arm_kg = 0.06
+body_size_m = [0.22, 0.22, 0.16]
+[battery]
+cells = 6
+mass_kg = 0.6
+position_m = [0.0, 0.0, 0.05]
+size_m = [0.14, 0.05, 0.05]
+[motor]
+kv = 125
+resistance_ohm = 0.06
+no_load_current_a = 0.4
+mass_kg = 0.12
+stator_diameter_mm = 60
+[prop]
+diameter_in = 44
+pitch_in = 16
+blades = 2
+mass_kg = 0.05
+[esc]
+telemetry = false
+[[motors]]
+position_m = [0.62, 0.62, 0.0]
+spin = "ccw"
+[[motors]]
+position_m = [-0.62, -0.62, 0.0]
+spin = "ccw"
+[[motors]]
+position_m = [0.62, -0.62, 0.0]
+spin = "cw"
+[[motors]]
+position_m = [-0.62, 0.62, 0.0]
+spin = "cw"
