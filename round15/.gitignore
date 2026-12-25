@@ -1,0 +1,6 @@
+engine/tex/
+node_modules/
+chrome/
+out/
+runs/
+__pycache__/
