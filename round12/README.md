@@ -9,13 +9,13 @@ Every flight is a real ArduPilot 4.7.3 SITL run, and the numbers on screen come 
 | 1 | Can ArduPilot fly on Mars? | `GRAVITY_MSS` changed to 3.71, tune by [ArduMorph](https://github.com/YoussGm3o8/ArduMorph) | `shorts/mars.js` | `flights/fly_mars.py` |
 | 2 | 4, 3, 2 and 1 motors on the same course | Quad, tricopter, bicopter and singlecopter frames, tunes by ArduMorph | `shorts/fewest.js` | `flights/fly_fewest.py` |
 | 3 | Engine out over the sea | `Q_ASSIST_SPEED`, quadplane support by Andrew Tridgell and the ArduPilot developers | `shorts/engineout.js` | `flights/fly_engineout.py` |
-| 4 | A drone lands on a flying plane | GUIDED position, velocity and acceleration targets. Inspired by Andrew Tridgell's quadplane ship landing talk (DevCon 2022) | `shorts/deck.js` | `flights/fly_deck.py` |
+| 4 | A drone lands on a flying plane | GUIDED position, velocity and acceleration targets. Inspired by [Andrew Tridgell's quadplane ship landing talk](https://www.youtube.com/watch?v=NY5wKlkeJAs) (DevCon 2022) | `shorts/deck.js` | `flights/fly_deck.py` |
 | 5 | The antenna that stares | AntennaTracker | `shorts/tracker.js` | `flights/fly_tracker.py` |
 | 6 | How high until the cable wins? | The tether model in SITL (`SIM_TETH_*`) | `shorts/tether.js` | `flights/fly_tether.py` |
 | 7 | My plane flies backwards | `MIN_GROUNDSPEED` | `shorts/backwards.js` | `flights/fly_backwards.py` |
 | 8 | My drone won't stop dancing | AutoTune by Leonard Hall, made into a library by Andrew Tridgell | `shorts/autotune.js` | `flights/fly_autotune.py` |
 | 9 | 1 km race: drone, VTOL, plane | AUTO missions | `shorts/race.js` | `flights/fly_race.py` |
-| 10 | Snow search | `DO_SET_ROI_LOCATION`, `DO_REPOSITION`. Inspired by Alexander Sandström's Remote Aero search and rescue talk (DevCon 2024) | `shorts/search.js` | `flights/fly_search.py` |
+| 10 | Snow search | `DO_SET_ROI_LOCATION`, `DO_REPOSITION`. Inspired by [Alexander Sandström's Remote Aero search and rescue talk](https://www.youtube.com/watch?v=lZ-ApcHNWn8) (DevCon 2024) | `shorts/search.js` | `flights/fly_search.py` |
 
 ## What's in here
 
@@ -55,7 +55,7 @@ To fly them again you need ArduPilot 4.7.3 built for SITL (`ARDUPILOT_DIR`). `py
 - **Landing on a plane:** SITL doesn't simulate the contact. The drone holds its height just over the plate, and the last few centimetres and the tilt are drawn onto the deck. Two separate logs, lined up in time.
 - **Tracker:** the beam is drawn 45 degrees wide, a typical number for a small yagi. No radio signal is simulated. The overhead pass is the first thing in the flight and shown last.
 - **Cable:** SITL gives the cable's length and pull. How it looks and falls is drawn.
-- **Backwards:** turbines, windsock and airfield. The wind number is the one set in the simulator.
+- **Backwards:** turbines, windsock and airfield. Airspeed and wind are the simulator's own values at the plane.
 - **AutoTune:** played at about 2x, with small speed changes between kicks so they land on the beat (`tools/kicks.py` finds the kicks). The old and new drones are two moments of one flight.
 - **Race:** three flights lined up on the start signal. Stock simulator models with the speed limits turned up, not three aircraft with the same motor and battery.
 - **Snow search:** no AI vision. The script knows where the two targets are and calls them out within 34 m. The valley, trees, snowman, hiker and camera picture are drawn, the flight is over flat ground.
