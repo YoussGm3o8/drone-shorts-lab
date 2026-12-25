@@ -13,6 +13,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [round10](round10) | Game shows: drone darts, power-up race, keepy-uppy, limbo, storm, upside down mower, SmartRTL candy forest, robot dog, blindfold flight, beep quiz |
 | [round11](round11) | Flight test look: 45 degree wing, 32 motors, tail sitting biplane, tandem helicopter, Plane Follow, acro in a box, a plane designed by ArduMorph, coffee delivery, circle to flower, 100-drone light show |
 | [round12](round12) | Mars gravity, 4 to 1 motors, engine out over the sea, landing on a flying plane, antenna tracker, tethered drone, flying backwards, AutoTune, 1 km race, snow search |
+| [round14](round14) | Multicopter stunts: a spinning windmill, flying like a frisbee, braking from 100 km/h, ten egg parachutes, herding sheep |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 

@@ -1,0 +1,103 @@
+diff --git a/libraries/SITL/SIM_Aircraft.h b/libraries/SITL/SIM_Aircraft.h
+index 43ebd2a1bf..40cc862e68 100644
+--- a/libraries/SITL/SIM_Aircraft.h
++++ b/libraries/SITL/SIM_Aircraft.h
+@@ -408,7 +408,9 @@ private:
+     Sprayer *sprayer;
+     Gripper_Servo *gripper;
+     Gripper_EPM *gripper_epm;
++protected:
+     Parachute *parachute;
++private:
+     RichenPower *richenpower;
+ #if AP_SIM_LOWEHEISER_ENABLED
+     Loweheiser *loweheiser;
+diff --git a/libraries/SITL/SIM_Multicopter.cpp b/libraries/SITL/SIM_Multicopter.cpp
+index 30d0cfef7e..4021cd56c2 100644
+--- a/libraries/SITL/SIM_Multicopter.cpp
++++ b/libraries/SITL/SIM_Multicopter.cpp
+@@ -51,6 +51,11 @@ void MultiCopter::calculate_forces(const struct sitl_input &input, Vector3f &rot
+ 
+     // add forces from slung payload or tether payload
+     add_external_forces(body_accel);
++
++    // canopy, once it has fired
++    if (parachute && parachute->is_enabled()) {
++        parachute->add_forces(velocity_air_bf, gyro, mass, air_density, rot_accel, body_accel);
++    }
+ }
+ 
+ /*
+diff --git a/libraries/SITL/SIM_Parachute.cpp b/libraries/SITL/SIM_Parachute.cpp
+index 4df7ce2fba..3cf782797d 100644
+--- a/libraries/SITL/SIM_Parachute.cpp
++++ b/libraries/SITL/SIM_Parachute.cpp
+@@ -40,6 +40,20 @@ const AP_Param::GroupInfo Parachute::var_info[] = {
+     // @User: Advanced
+     AP_GROUPINFO("PIN", 1, Parachute, parachute_pin, -1),
+ 
++    // @Param: CDA
++    // @DisplayName: Parachute drag area
++    // @Description: Drag area (Cd times S) of the open canopy
++    // @Units: m.m
++    // @User: Advanced
++    AP_GROUPINFO("CDA", 2, Parachute, cda, 2.0f),
++
++    // @Param: TOPEN
++    // @DisplayName: Parachute opening time
++    // @Description: Time from the pyrotechnics firing to a full canopy. The first third is line stretch with no drag
++    // @Units: s
++    // @User: Advanced
++    AP_GROUPINFO("TOPEN", 3, Parachute, t_open, 0.9f),
++
+     AP_GROUPEND
+ };
+ 
+@@ -60,6 +74,24 @@ void Parachute::update(const struct sitl_input &input)
+     last_update_us = now;
+ }
+ 
++void Parachute::add_forces(const Vector3f &vel_air_bf, const Vector3f &gyro, float mass, float density, Vector3f &rot_accel, Vector3f &body_accel) const
++{
++    if (deployed_ms == 0) {
++        return;
++    }
++    const float t = (AP_HAL::millis() - deployed_ms) * 0.001f / MAX(t_open.get(), 0.05f);
++    const float k = constrain_float((t - 0.33f) / 0.67f, 0, 1);
++    // drag along the airflow, applied 0.12 m above the centre of mass
++    Vector3f f = -vel_air_bf * (0.5f * density * cda * k * k * vel_air_bf.length());
++    const float lim = 25 * GRAVITY_MSS * mass;
++    if (f.length() > lim) {
++        f *= lim / f.length();
++    }
++    body_accel += f / mass;
++    const Vector3f arm(0, 0, -0.12f);
++    rot_accel += (arm % f) / (0.02f * mass) - gyro * (4.0f * k);
++}
++
+ bool Parachute::should_report() const
+ {
+     if (AP_HAL::micros64() - last_report_us < report_interval) {
+diff --git a/libraries/SITL/SIM_Parachute.h b/libraries/SITL/SIM_Parachute.h
+index 62896077da..3a79e4e6d9 100644
+--- a/libraries/SITL/SIM_Parachute.h
++++ b/libraries/SITL/SIM_Parachute.h
+@@ -36,6 +36,9 @@ public:
+ 
+     Vector3f drag() const;
+ 
++    // canopy drag: adds to the body acceleration and turns the frame to hang under its lines
++    void add_forces(const Vector3f &vel_air_bf, const Vector3f &gyro, float mass, float density, Vector3f &rot_accel, Vector3f &body_accel) const;
++
+     static const struct AP_Param::GroupInfo var_info[];
+     bool is_enabled() const {return static_cast<bool>(parachute_enable);}
+ 
+@@ -43,6 +46,8 @@ public:
+ 
+     AP_Int8  parachute_enable;  // enable parachute sim
+     AP_Int8  parachute_pin; // pin with pyrotechnics on
++    AP_Float cda;           // drag area of the open canopy, m^2
++    AP_Float t_open;        // seconds from bang to a full canopy
+ 
+     const uint32_t report_interval = 1000000; // microseconds
+     uint64_t last_report_us;

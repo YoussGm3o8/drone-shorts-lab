@@ -1,0 +1,13 @@
+diff --git a/ArduCopter/crash_check.cpp b/ArduCopter/crash_check.cpp
+index 9b6209b23f..7b9e48d805 100644
+--- a/ArduCopter/crash_check.cpp
++++ b/ArduCopter/crash_check.cpp
+@@ -315,7 +315,7 @@ void Copter::parachute_check()
+         baro_alt_start_m = baro_alt_m;
+ 
+     // exit if baro altitude change indicates we are not falling
+-    } else if (baro_alt_m >= baro_alt_start_m) {
++    } else if (baro_alt_m > baro_alt_start_m) {
+         control_loss_count = 0;
+         return;
+ 
