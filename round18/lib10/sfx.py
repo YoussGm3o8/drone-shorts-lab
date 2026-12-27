@@ -116,6 +116,11 @@ def beeper(tune='startup', dur=2, **k):
     for t, d, f in N:
         m = int(d * SR); q = np.arange(m) / SR; w = sum(np.sin(2 * np.pi * f * h * q) / h ** 1.25 for h in (1, 3, 5, 7) if f * h < 18000); e = np.clip(np.minimum(q / .004, (d - q) / .01), 0, 1); i = int(t * SR); x[i:i + m] += (w * e)[:max(0, n - i)]
     return st(norm(x + .25 * filt(np.roll(x, int(.019 * SR)), 3500)))
+@fx
+def snap(**k):
+    """A cloth cracking like a whip: a rising hiss, a sharp crack, then the hem fluttering out."""
+    t = tt(.5); c = np.maximum(0, t - .09)
+    return .35 * filt(noise(.5, 21), [900, 4200], 'band') * (t / .09) ** 2 * (t < .09) + 1.6 * filt(noise(.5, 22), [1200, 9000], 'band') * np.exp(-c * 95) * (t >= .09) + .9 * filt(noise(.5, 23), [160, 900], 'band') * np.exp(-c * 34) * (t >= .09) + .3 * filt(noise(.5, 24), [400, 2600], 'band') * np.exp(-c * 9) * (.5 + .5 * np.sin(2 * np.pi * 31 * c)) * (t >= .09)
 def sfx(name, **k): return norm(st(np.asarray(F[name](**k), float)))
 if __name__ == '__main__':
     import soundfile as sf

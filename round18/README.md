@@ -9,8 +9,8 @@ Every flight is a real ArduPilot 4.7.3 SITL run, and the numbers on screen come 
 | 1 | Can a drone balance a broom? | An LQR outside ArduPilot turns the lean of the stick into attitude targets, 100 times a second, in GUIDED | `shorts/broom.js` | `flights/fly_broom.py` |
 | 2 | Can a drone do the tablecloth trick? | A 5 m rope from the drone to the cloth, attitude and thrust targets in GUIDED | `shorts/cloth.js` | `flights/fly_cloth.py`, `tools/dishes.py`, `tools/clothsim.py` |
 | 3 | Can a drone catch a falling egg? | Falls with the egg, then brakes. Attitude and thrust targets in GUIDED | `shorts/egg.js` | `flights/fly_egg.py` |
-| 4 | What happens if a drone hovers in an elevator? | ALT_HOLD, with and without surface tracking on a range finder (`SURFTRAK_MODE`) | `shorts/lift.js` | `flights/fly_lift.py` |
-| 5 | Can a drone play music with its motors? | A Lua script (`flights/sing.lua`) changes how much each motor of an octocopter adds to the lift, note by note | `shorts/song.js` | `flights/fly_song.py` |
+| 4 | This drone is about to get hit by the floor | ALT_HOLD, with and without surface tracking on a range finder (`SURFTRAK_MODE`) | `shorts/lift.js` | `flights/fly_lift.py` |
+| 5 | This drone sings with no speaker | A Lua script (`flights/sing.lua`) changes how much each motor of an octocopter adds to the lift, note by note | `shorts/song.js` | `flights/fly_song.py` |
 
 Credit: ArduPilot developers. The tune is Ode to Joy by Beethoven.
 
