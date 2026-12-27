@@ -95,3 +95,20 @@ def quad(name='quad',arm=.25,prop_r=.14,accent='orange',battery=True,cam=True,gp
             with B.at((0,0,.0245*k)): prop(B,prop_r,'prop_m',d,blades,'prop_o')
         o=B.build(f'{name}_m{i+1}',parent=root); o.location=(L*math.cos(q),L*math.sin(q),.0015*k); C.spin.append(o); C.parts[f'm{i+1}']=o
     C.cw=cw; C.arm=arm; return C
+def shell(C,color='shellc',stripe='white',number=None,k=None):
+    """a bright moulded cover for quad(), with coloured arms, so that it reads on a phone. Call it right after quad(). color, stripe: names of materials"""
+    k=k or C.arm/.25; B=Builder(); S=[(-.150,.020,.018,.030),(-.140,.034,.032,.036),(-.110,.046,.046,.041),(-.060,.055,.053,.043),(.0,.057,.055,.044),(.050,.052,.050,.042),(.090,.043,.041,.036),(.114,.034,.031,.030),(.122,.028,.024,.027)]
+    ring=lambda x,w,h,z,o=0.:[(x,(w+o)*math.copysign(abs(math.cos(a))**.72,math.cos(a)),z+(h+o)*math.copysign(abs(math.sin(a))**.8,math.sin(a))) for a in np.linspace(0,2*math.pi,40,endpoint=False)]
+    def at(x): X=[s[0] for s in S]; return (x,*[float(np.interp(x,X,[s[i] for s in S])) for i in (1,2,3)])
+    from numpy import linspace as L; q=lambda a,b,n,o=0.:[ring(*at(x),o) for x in L(a,b,n)]
+    with B.at(k=k):
+        B.loft(color,q(-.150,.122,34)); B.loft(stripe,q(-.036,-.018,4,.0008)); B.loft(stripe,q(-.012,-.006,3,.0008)); v=[r[3:18] for r in q(.052,.108,9,.0010)]; B.loft('visor',v,close=False,caps=False)
+        for a in (-45,135,45,-135):
+            with B.at(r=(0,0,a)): B.box(color,(.105,.0245,.0125),(.158,0,-.0036),bevel=.003); B.box(stripe,(.012,.0250,.0130),(.190,0,-.0036),bevel=.003)
+        if number:
+            for s in (1,-1): B.text(stripe,number,.050,(-.085,s*.0548,.041),(90,0,180 if s>0 else 0),h=.0010)
+    o=B.build('shell',parent=C.root); C.parts['shell']=o; return o
+@mat
+def shellc(): return mats.paint('shellc',(.80,.105,.003),.26,coat=.6,wear=.12,dust=.10,scuff=.35,under=(.10,.10,.10),under_metal=0,size=.5,edge=0)
+@mat
+def visor(): return mats.paint('visor',(.006,.007,.010),.08,coat=.8,wear=.05,dust=.08,scuff=.3,size=.4,edge=0)

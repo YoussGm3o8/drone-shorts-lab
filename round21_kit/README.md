@@ -33,11 +33,11 @@ Speed on 4 cores: about 5 s per frame at the standard size (576x1024 drawn, then
 
 `places.airstrip(sun=(150,14),clouds='golden',wet=0)`, `desert()`, `snowfield()`, `street(night=True,wet=.6)`, `hall()`, `sea()`, storm is `airstrip(sun=(150,40),clouds='storm',wet=.6,sun_e=.4)` with `fx.Fall('rain')`. Build your own from `world.sky`, `world.plane`, `mats.ground(kind)` with asphalt, concrete, dirt, sand, snow, rock, plaster. Call `world.haze(900)` last, it fades far things into the sky and does most of the work for depth. At night or indoors give it a dark `color`.
 
-`clouds`: golden, fair, high, storm. Low sun behind the subject looks best by far. Put the camera low, near the ground, with something close to the lens.
+`clouds`: golden, fair, high, storm. A low sun from the side, or behind the camera's shoulder, shows the subject best on a phone. Behind the subject is pretty, but a dark drone goes black. Put the camera low, near the ground, with something close to the lens.
 
 ## Vehicles
 
-`craft.quad()` is new and stands up to close shots. The rest come from the older engine and get real materials, chipped edges and dust on the way:
+`craft.quad()` is new and stands up to close shots. It's dark, so on a phone it turns into a silhouette. `craft.shell(q,number='07')` right after it adds a bright orange cover and coloured arms, that's what the pilot (`pilot/walls.py`) uses. The rest come from the older engine and get real materials, chipped edges and dust on the way:
 
 ```
 P=old.load('models/plane.json'); P.pose(pos,quat,[prop angles in rad]); P.move(ail=.2,ele=-.1,rud=0); P.part['spin0']

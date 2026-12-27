@@ -12,7 +12,7 @@ class Bits:
     def __init__(s,name,protos,which,scale=None,materials=('black',),smooth=False,blur=True):
         s.n=len(which); s.blur=blur; L=[];F=[];M=[];I=[];o=0; sc=np.ones(s.n) if scale is None else np.asarray(scale,float); K=max(len(f) for p in protos for f in p[1])
         for i,w in enumerate(which):
-            v,f,m=protos[w]; v=np.asarray(v,float)*(sc[i] if np.ndim(sc[i])==0 else sc[i][None]); L.append(v); I.append(np.full(len(v),i)); F+=[tuple(j+o for j in q) for q in f]; M+=[m]*len(f); o+=len(v)
+            v,f,m=protos[w]; v=np.asarray(v,float)*(sc[i] if np.ndim(sc[i])==0 else sc[i][None]); L.append(v); I.append(np.full(len(v),i)); F+=[tuple(j+o for j in q) for q in f]; M+=list(m) if hasattr(m,'__len__') else [m]*len(f); o+=len(v)
         s.L=np.concatenate(L); s.I=np.concatenate(I); me=bpy.data.meshes.new(name); me.from_pydata(s.L.tolist(),[],F); me.polygons.foreach_set('material_index',M); [me.materials.append(mats.get(m)) for m in materials]
         if smooth: me.shade_smooth()
         else: me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(30))

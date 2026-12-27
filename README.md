@@ -21,7 +21,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [round18](round18) | Multicopters doing things they shouldn't: balancing a broom, the tablecloth trick, catching a falling egg, hovering in an elevator, playing Beethoven with the motors |
 | [round19](round19) | Anything but a plain plane or quad: a helicopter falling at full power, a buggy jumping toy buses, a tractor backing up 5 trailers, a boat parked above a waterfall, a plane that parks on a wall |
 | [round20](round20) | ArduMorph and dev conference topics: 26 letter drones, a sofa, piano and bathtub race, a folding drone, a jet boat with hydrofoils, 12 boats doing synchronized swimming |
-| [round21_kit](round21_kit) | The renderer for rounds 21 to 24: a path tracer (Blender Cycles run from python) with places, worn vehicles, dust, water and rain, sound and captions |
+| [round21_kit](round21_kit) | The renderer for rounds 21 to 24: a path tracer (Blender Cycles run from python) with places, worn vehicles, dust, water and rain, sound and captions. Comes with one finished short: which wall stops a drone? |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
