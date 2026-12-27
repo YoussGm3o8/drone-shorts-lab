@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf8"><script type="importmap">{"imports":{"three":"/THREE/build/three.module.js","three/addons/":"/THREE/examples/jsm/"}}</script>
+<script type="module">
+// draws the caption list over finished frames. OLD = captions already burnt in: their panel is filled from the picture above and below, then covered by the new one
+import { UI } from './gcs.js'; import { LOOPS } from '/shorts/loops.js'; import { ease, clamp } from './util.js';
+await Promise.all([700, 800].map(w => document.fonts.load(`${w} 50px Inter`)));
+const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const g = c.getContext('2d'), ui = new UI(g), CX = 495;
+const inOut = (t, d, a = .18) => t < 0 || t > d ? 0 : ease.out(clamp(t / a)) * (1 - ease.in(clamp((t - d + a * .7) / (a * .7))));
+const rect = s => { const r = s.replaceAll('*', '').split('|'); let p = 50, W = Math.max(...r.map(x => ui.wid(x, p, 700))); if (W > 770) { p *= 770 / W; W = 770; } const h = r.length * p * 1.3 + 34, w = W + 76; return { x: CX - w / 2, y: 1290 - h / 2, w, h }; };
+window.go = async (name, i, u, old) => { const im = new Image(); im.src = u; await im.decode(); g.drawImage(im, 0, 0); const t = i / 30; let bad = 0; const R = [];
+  for (const [t0, d, s, cut] of old) { const k = t < cut - 1e-6 ? inOut(t - t0, d) : 0; if (k <= .003) continue; const r = rect(s), dy = (1 - ease.out(clamp((t - t0) / .2))) * 14, x = Math.floor(r.x - 1), w = Math.ceil(r.w + 3), y0 = Math.floor(r.y + dy - 1), y1 = Math.ceil(r.y + r.h + dy + 2), H = y1 - y0; R.push([r, k]);
+    const m = document.createElement('canvas'); m.width = w; m.height = H; const q = m.getContext('2d'); q.drawImage(im, x, y1, w, 6, 0, 0, w, H); q.globalCompositeOperation = 'destination-in'; const gr = q.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000'); q.fillStyle = gr; q.fillRect(0, 0, w, H);
+    g.save(); g.beginPath(); g.rect(x, y0, w, H); g.clip(); g.drawImage(im, x, y0 - 6, w, 6, x, y0, w, H); g.drawImage(m, x, y0); g.restore(); }
+  const n = ui.caps(LOOPS[name], t); for (const [r, k] of R) if (!n || n.k < .97 || n.x > r.x + 1 || n.y0 > r.y + 1 || n.h + 1 < r.h) bad = Math.max(bad, k);
+  return [c.toDataURL('image/jpeg', .95), bad]; };
+window.ready = 1;
+</script>

@@ -19,6 +19,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [round16](round16) | ArduMorph and dev conference topics: 100 drones with random motor layouts, a plane that switches its own engines off, a drone fooled by a train, a jump jet that bows, 3 planes against a mountain |
 | [round17](round17) | Plane shorts: takeoff from a treadmill, sawing a wing off in flight, a paper plane that steers itself into a bin, a glider doing 510 km/h with no engine, a 2 m wing through a 90 cm door |
 | [round18](round18) | Multicopters doing things they shouldn't: balancing a broom, the tablecloth trick, catching a falling egg, hovering in an elevator, playing Beethoven with the motors |
+| [round20](round20) | ArduMorph and dev conference topics: 26 letter drones, a sofa, piano and bathtub race, a folding drone, a jet boat with hydrofoils, 12 boats doing synchronized swimming |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
