@@ -1,0 +1,10 @@
+{
+  "name": "round11-renderer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@puppeteer/browsers": "^3.3.3",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.188.0"
+  }
+}
