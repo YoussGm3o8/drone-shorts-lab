@@ -173,7 +173,7 @@ def burst(S,t,s,p): cam((.42-.10*t,1.62+.10*t,.86),(.02+.10*ease(t,.5,1.7),min(.
 def tease(S,t,s,p): cam((1.32,p.y-.50,.84),(0,p.y+.13,p.z-.03),44,focus=(p.x+.2,p.y,p.z),fstop=5,t=t,held=.6)
 @shot(2.4,'glass',(0,-.27),(.5,-.075),(.75,-.016),(1.0,.0),(2.4,.052))
 def glass1(S,t,s,p): cam((.78-.06*t,1.80,.86),(.02,cl(p.y+.2,-.6,.75),.95),40,focus=(p.x,p.y+.12,p.z),fstop=5.6,t=t,held=.6,hits=[(1.0,.5)])
-@shot(1.8,'glass',(0,.0),(1.8,.080))
+@shot(1.8,'glass',(0,.0007),(1.8,.080))
 def glass2(S,t,s,p): y=min(p.y+.55,.62); cam((1.60-.05*t,y+.12,.88),(.0,y-.36+.10*t,.95),46,focus=(p.x+.15,p.y,p.z),fstop=5.6,t=t,held=.6,hits=[(.03,.4)])
 @shot(2.0,'boxes',(0,-.045),(.45,.0),(2.0,.095),sc='south')
 def box1(S,t,s,p): cam((1.75,-1.05,1.22),(0,-.10+.05*t,1.0),46,focus=(p.x+.2,p.y,p.z),fstop=5.6,t=t,held=.6,hits=[(.45,.8)])
