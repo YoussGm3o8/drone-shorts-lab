@@ -1,0 +1,37 @@
+--- a/r21/film.py
++++ b/r21/film.py
+@@ -56,7 +56,9 @@
+             NOW.t=t+u; x.f(s.S,t+u); K.append(s._get())
+         NOW.main=True; NOW.t=t; NOW.sprites=[]; NOW.late=[]; x.f(s.S,t); [q() for q in NOW.late]; M=s._get()
+         if bl:
+-            a,b=K; d=np.abs(b-a).max(1)>1e-9
++            a,b=K
++            for z in K: z[(z[:,3:7]*M[:,3:7]).sum(1)<0,3:7]*=-1          # q and -q are the same turn: without this the shutter sweeps a full circle for one frame
++            d=np.abs(b-a).max(1)>1e-9
+             for n,o in enumerate(s.obs):
+                 if not d[n] and n not in s.keys: continue
+                 if n not in s.keys: s.keys[n]=s._curves(o)
+--- a/r21/sound.py
++++ b/r21/sound.py
+@@ -44,7 +44,7 @@
+ def whoosh(d=.7,seed=11,lo=250,hi=3200,peak=.55):
+     n=int(d*SR); u=np.arange(n)/n; f=lo+(hi-lo)*np.exp(-((u-peak)/.22)**2); x=noise(n,seed); o=np.zeros(n); B=512; w=np.hanning(B*2); zi=None
+     for i in range(0,n-B*2,B): s=x[i:i+B*2]*w; S=np.fft.rfft(s); q=np.fft.rfftfreq(B*2,1/SR); S*=np.exp(-(np.log((q+1)/f[i+B])/.55)**2); o[i:i+B*2]+=np.fft.irfft(S)
+-    return o*np.exp(-((u-peak)/.24)**2)*6
++    return o*np.exp(-((u-peak)/.24)**2)*2.2
+ def riser(d=2.,seed=12): n=int(d*SR); u=np.arange(n)/n; t=T(d)[:n]; f=180*2**(u*2.2); x=sum(np.sin(6.283*np.cumsum(f*k)/SR)/k for k in (1,1.5,2,3.01))*.25; return (x+band(noise(n,seed),1200,9000)*.5*u)*u**2.2
+ def tick(): n=int(.05*SR); return modes(.05,[2100,3300],[.008,.005])*.6+band(noise(n,1),3000,9000)*env(n,.0003,.004)
+ def pop(): d=.09; t=T(d); return np.sin(6.283*np.cumsum(420+900*t/d)/SR)*env(len(t),.002,.025)
+@@ -133,8 +133,12 @@
+         d,tone,wet=ROOM[s.room]; I=ir(d,tone); rv=np.stack([sg.fftconvolve(s.fx[:,c]+s.mo[:,c]*.5,I[:,c])[:s.n] for c in (0,1)],1)*wet; k=np.ones(int(.01*SR))/int(.01*SR); dk=1-np.convolve(s.duck,k,'same')
+         rms=lambda x:np.sqrt((x**2).mean()+1e-12); mu=s.mu*(.085/max(rms(s.mu),1e-5)) if rms(s.mu)>1e-4 else s.mu; x=s.fx+rv+s.mo*(.35+.65*dk)[:,None]+mu*(.25+.75*dk)[:,None]
+         x=sg.sosfilt(sg.butter(2,38,'high',fs=SR,output='sos'),x,axis=0); pk=np.abs(x).max(); 
++        x*=10**((lufs-loud(x))/20); x=lift(x)
+         for _ in range(3): x*=10**((lufs-loud(x))/20); x=limit(x,.80)
+         a=int(.004*SR); x[:a]*=np.linspace(0,1,a)[:,None]; x[-a*3:]*=np.linspace(1,0,a*3)[:,None]; sf.write(f,x,SR,subtype='PCM_24'); print('loudness',round(loud(x),1),'LUFS, peak',round(20*np.log10(np.abs(x).max()),1),'dB')
++def lift(x,at=-19.,k=.5,most=11.):
++    'bring the quiet parts up for phone speakers: half of what they are below `at` dB, slowly'
++    w=int(.35*SR); e=np.convolve((x**2).mean(1),np.hanning(w)/np.hanning(w).sum(),'same'); g=np.clip((at-10*np.log10(e+1e-9))*k,0,most); v=int(.12*SR); g=np.convolve(np.pad(g,v,'edge'),np.hanning(v)/np.hanning(v).sum(),'same')[v:-v]; return x*(10**(g/20))[:,None]
+ def loud(x):
+     b,a=[1.53512485958697,-2.69169618940638,1.19839281085285],[1,-1.69065929318241,.73248077421585]; y=sg.lfilter(b,a,x,axis=0); y=sg.lfilter([1,-2,1],[1,-1.99004745483398,.99007225036621],y,axis=0); n=int(.4*SR); h=n//4; p=np.array([(y[i:i+n]**2).mean(0).sum() for i in range(0,max(1,len(y)-n),h)])+1e-12; L=-.691+10*np.log10(p); g=p[L>-70]; q=g[-.691+10*np.log10(g)>-.691+10*np.log10(g.mean())-10]; return -.691+10*np.log10(q.mean())
+ def limit(x,c=.80,look=.004,rel=.09):
