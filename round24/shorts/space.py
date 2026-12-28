@@ -153,7 +153,7 @@ def blown(S,t):
     q=3600+(4640-3600)*ease(t,-.3,1.95); d=drift(S,q,t); S.wh.at(t+3.); Q=nedyaw(90,-3+2*math.sin(t*13),5*math.sin(t*8)); S.gl.pose(q,(.10*t,0,.02*math.sin(t*17)),Q,wt=t+1.3,wind=1.25,look=(8*math.sin(t*16),-12),flex=1.2,shake=.8); cam((1.28,.42,.66),(-.35,0,-.10),62,focus=1.2,fstop=11,t=t,held=2.)
 @F.shot(1.7,'hi',exposure=-.88)
 def lone(S,t):
-    drift(S,4680,t); S.gl.pose(4700+t,(0,0,-.25*t),nedyaw(90,-5,3*math.sin(t*2)),wt=t,wind=.6,flex=1.); k=1-math.exp(-1.6*t); cam((-2.7-2.6*k,3.9+3.6*k,.35),(0,-.3-.5*k,-.75-.9*k),50,t=t,held=.5)
+    drift(S,4680,t); S.gl.pose(4700+t,(0,0,-.25*t),nedyaw(90,-5,3*math.sin(t*2)),wt=t,wind=.6,flex=1.); k=1-math.exp(-1.6*t); cam((-2.7-1.2*k,3.9+1.5*k,.35),(0,-.3-.25*k,-.75-.45*k),50,t=t,held=.5)
 def nedyaw(west,pit,rol):
     """nose along -x, pitch and bank in degrees"""
     return Euler((math.radians(rol),math.radians(-pit),math.radians(90+west))).to_quaternion()
