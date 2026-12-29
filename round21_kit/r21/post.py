@@ -141,10 +141,10 @@ def _one(i):
 def frame(F,i): global _F; _F=F; return _one(i)
 def count(f): return int(subprocess.run(['ffprobe','-v','error','-count_packets','-select_streams','v','-show_entries','stream=nb_read_packets','-of','csv=p=0',f],capture_output=True,text=True).stdout.strip().strip(',') or 0)
 def concat(F,P,out,crf=16):
-    """the shots in order, one encode"""
-    for p,x in zip(P,F.shots):
-        if count(p)!=x.n: raise SystemExit(f'{p} has {count(p)} frames, not {x.n}')
-    l=out+'.txt'; open(l,'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in P)); subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',l,'-an','-r',str(F.fps),'-c:v','libx264','-preset','slow','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out],check=True); os.remove(l)
+    """P: (file, how many frames it has to have) in order. One encode"""
+    for p,n in P:
+        if count(p)!=n: raise SystemExit(f'{p} has {count(p)} frames, not {n}')
+    l=out+'.txt'; open(l,'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p,n in P)); subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',l,'-an','-r',str(F.fps),'-c:v','libx264','-preset','slow','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out],check=True); os.remove(l)
     if count(out)!=F.n: raise SystemExit(f'{out} has {count(out)} frames, not {F.n}')
 def video(F,out,workers=4,crf=16,a=0,b=None):
     global _F; _F=F; b=F.n-1 if b is None else b; miss=[i for i in range(a,b+1) if not os.path.exists(F.path(i))]

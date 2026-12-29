@@ -98,20 +98,43 @@ class Film:
                 p=s.path(i)
                 if os.path.exists(p): continue
                 q=p[:-4]+'_part.exr'; dt=s.draw(i,q,threads=threads); [os.replace(q[:-4]+e,p[:-4]+e) for e in ('.npy','_v.exr') if os.path.exists(q[:-4]+e)]; os.replace(q,p); print('F',i,round(dt,2),flush=True)
+    def frames(s,what):
+        """frame numbers of a shot name, a range like 567-596 (last one included) or a slice like 3/14"""
+        a,b=s.reach(what); return range(a,b+1)
+    def reach(s,x):
+        if '/' in x: j,n=map(int,x.split('/')); return s.n*(j-1)//n,s.n*j//n-1
+        if x[0].isdigit() and '-' in x: a,b=map(int,x.split('-')); return max(0,a),min(s.n-1,b)
+        return s.span(x)
+    def around(s,a,b,R=4):
+        """a..b and the neighbours the averaging needs, only out of the same shots"""
+        i,j=s.at(a)[1],s.at(b); return max(a-i,a-R),min(b-j[1]+j[0].n-1,b+R)
+    def tiles(s):
+        """the files in parts/ that together are the whole short, in order, with their frame counts, or None"""
+        d=os.path.join(s.out,'parts'); T={}
+        for x in s.shots:
+            if os.path.exists(s.part(x.name)): a,b=s.span(x.name); T[a]=(b,s.part(x.name))
+        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if len(f)==16 and f[0]=='f' and f[1:6].isdigit() and f[7:12].isdigit() and int(f[1:6]) not in T: T[int(f[1:6])]=(int(f[7:12]),os.path.join(d,f))
+        i=0; o=[]
+        while i<s.n:
+            if i not in T: print('no part starts at frame',i) if T else None; return None
+            o.append((T[i][1],T[i][0]-i+1)); i=T[i][0]+1
+        return o
     def render(s,w=1,shots=None):
-        import shutil; I=[i for x in shots for i in range(s.span(x)[0],s.span(x)[1]+1)] if shots else range(s.n); c=os.path.join(s.out,'claim'); shutil.rmtree(c,ignore_errors=True); os.makedirs(c); os.makedirs(os.path.join(s.out,'frames'),exist_ok=True); th=max(1,(os.cpu_count() or 4)//w); t0=time.time(); print('have',len([1 for i in I if os.path.exists(s.path(i))]),'of',len(I),flush=True)
+        import shutil; I=[i for x in shots for i in s.frames(x)] if shots else range(s.n); c=os.path.join(s.out,'claim'); shutil.rmtree(c,ignore_errors=True); os.makedirs(c); os.makedirs(os.path.join(s.out,'frames'),exist_ok=True); th=max(1,(os.cpu_count() or 4)//w); t0=time.time(); print('have',len([1 for i in I if os.path.exists(s.path(i))]),'of',len(I),flush=True)
         P=[subprocess.Popen([sys.executable,sys.argv[0],'worker',str(j),str(th),*(shots or ())],stdout=open(os.path.join(s.out,f'w{j}.log'),'a'),stderr=subprocess.STDOUT) for j in range(w)]; [p.wait() for p in P]
         miss=[i for i in I if not os.path.exists(s.path(i))]; print('RENDERED' if not miss else f'MISSING {len(miss)} frames, first {miss[0]}, look in w*.log',round(time.time()-t0),'s',flush=True); return not miss
-    def make(s,shots,keep=False):
-        os.makedirs(os.path.join(s.out,'parts'),exist_ok=True)
-        for x in shots or [x.name for x in s.shots]:
-            f=s.part(x); a,b=s.span(x)
+    def make(s,what,keep=False):
+        """draws shots, ranges or slices, each into its own file in parts/"""
+        d=os.path.join(s.out,'parts'); os.makedirs(d,exist_ok=True)
+        for x in what or [x.name for x in s.shots]:
+            a,b=s.reach(x); f=s.part(x) if x in [q.name for q in s.shots] else os.path.join(d,f'f{a:05d}_{b:05d}.mkv'); p,q=s.around(a,b)
             if os.path.exists(f): print('has',f); continue
-            if not s.render(1,[x]): raise SystemExit('stopped at '+x)
+            if not s.render(1,[f'{p}-{q}']): raise SystemExit('stopped at '+x)
             post.video(s,f[:-4]+'_part.mkv',crf=10,a=a,b=b); n=post.count(f[:-4]+'_part.mkv')
             if n!=b-a+1: raise SystemExit(f'{f} has {n} frames, not {b-a+1}')
             os.replace(f[:-4]+'_part.mkv',f); print('MADE',f,n,'frames',round(os.path.getsize(f)/1e6),'MB',flush=True)
-            if not keep: [os.remove(s.path(i)[:-4]+e) for i in range(a,b+1) for e in ('.exr','_v.exr','.npy') if os.path.exists(s.path(i)[:-4]+e)]
+            if not keep: [os.remove(s.path(i)[:-4]+e) for i in range(p,q+1) for e in ('.exr','_v.exr','.npy') if os.path.exists(s.path(i)[:-4]+e)]
     def wav(s,f):
         from . import sound; m=sound.Mix(s.dur); s.sound(m); m.save(f); print(f)
     def main(s):
@@ -119,7 +142,7 @@ class Film:
         if a[0]=='info':
             t=0
             for x in s.shots: print(f'{t:6.2f} {x.dur:5.2f} {x.name}'); t+=x.n/s.fps
-            print(f'{s.dur:6.2f} s, {s.n} frames')
+            print(f'{s.dur:6.2f} s, {s.n} frames, parts '+('all there' if s.tiles() else 'not all there'))
         elif a[0]=='still':
             for q in a[1].split(','): f=os.path.join(s.out,f'still_{float(q):05.2f}'); i=int(float(q)*s.fps); d=s.draw(i,f+'.exr',k or 1,spp); post.still(s,i,f+'.exr',f+'.jpg'); os.path.exists(f+'_v.exr') and os.remove(f+'_v.exr'); print(f+'.jpg',round(d,1),flush=True)
         elif a[0]=='sheet':
@@ -134,11 +157,11 @@ class Film:
             import cv2
             for q in a[1].split(','): i=int(float(q)*s.fps); f=os.path.join(s.out,f'look_{float(q):05.2f}.jpg'); cv2.imwrite(f,post.frame(s,i)[...,::-1],[1,93]); print(f)
         elif a[0]=='finish':
-            f=os.path.join(s.out,s.name); P=[s.part(x.name) for x in s.shots]; post.concat(s,P,f+'_silent.mp4') if all(map(os.path.exists,P)) else post.video(s,f+'_silent.mp4')
+            f=os.path.join(s.out,s.name); P=s.tiles(); post.concat(s,P,f+'_silent.mp4') if P else post.video(s,f+'_silent.mp4')
             if s.sound: s.wav(f+'.wav'); post.join(f+'_silent.mp4',f+'.wav',f+'.mp4')
             print(f+'.mp4')
         elif a[0]=='sound': s.wav(os.path.join(s.out,s.name)+'.wav')
-        elif a[0]=='worker': s.work(int(a[1]),int(a[2]),[i for x in a[3:] for i in range(s.span(x)[0],s.span(x)[1]+1)] if a[3:] else None)
+        elif a[0]=='worker': s.work(int(a[1]),int(a[2]),[i for x in a[3:] for i in s.frames(x)] if a[3:] else None)
         elif a[0]=='make': s.make([x for x in a[1:] if x[0]!='-'],'--keep' in a)
         elif a[0]=='flicker': steady.check(s,float(a[1]),int(a[2]) if len(a)>2 else 8)
         elif a[0]=='render': s.render(int(a[1]) if len(a)>1 and a[1].isdigit() else 1,[x for x in a[1:] if not x.isdigit()])

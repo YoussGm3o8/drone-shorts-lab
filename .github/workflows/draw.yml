@@ -1,0 +1,79 @@
+# Draws a short on GitHub's machines, split over several of them. Started by hand only, see round21_kit/README.md
+name: draw a short
+on:
+  workflow_dispatch:
+    inputs:
+      folder: {description: 'folder of the short, like grapes', required: true, type: string}
+      script: {description: 'its script, like grapes.py', required: true, type: string}
+      what: {description: 'a number of slices (14), or shots and frame ranges (fly56 580-599 3/14)', required: true, type: string, default: '14'}
+run-name: draw ${{ inputs.folder }} ${{ inputs.what }}
+permissions: {contents: read}
+concurrency: {group: draw, cancel-in-progress: false}
+jobs:
+  kit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs: {list: '${{ steps.l.outputs.list }}'}
+    steps:
+      - id: l
+        env: {WHAT: '${{ inputs.what }}'}
+        run: |
+          python3 - <<'P'
+          import os,re,json
+          w=os.environ['WHAT'].split(); n=int(w[0]) if len(w)==1 and w[0].isdigit() else 0
+          if n: w=[f'{j}/{n}' for j in range(1,n+1)]
+          assert 0<len(w)<=15 and all(re.fullmatch(r'[\w/-]+',x) for x in w),'1 to 15 parts, please'
+          print(w); open(os.environ['GITHUB_OUTPUT'],'a').write('list='+json.dumps([{'n':i,'what':x} for i,x in enumerate(w)])+'\n')
+          P
+      - uses: actions/checkout@v6
+        with: {sparse-checkout: round21_kit}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - id: c
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/kit/venv
+            ~/kit/tex
+          key: kit-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('round21_kit/setup.sh','round21_kit/r21/tex.py','round21_kit/r21/clouds.py') }}
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: mkdir -p ~/kit && cp -r round21_kit/. ~/kit/ && cd ~/kit && bash setup.sh
+  draw:
+    needs: kit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: {part: '${{ fromJSON(needs.kit.outputs.list) }}'}
+    env: {FOLDER: '${{ inputs.folder }}', SCRIPT: '${{ inputs.script }}', WHAT: '${{ matrix.part.what }}'}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            round21_kit
+            ${{ inputs.folder }}
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.13'}
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/kit/venv
+            ~/kit/tex
+          key: kit-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('round21_kit/setup.sh','round21_kit/r21/tex.py','round21_kit/r21/clouds.py') }}
+          fail-on-cache-miss: true
+      - name: set up
+        run: |
+          case "$FOLDER$SCRIPT" in *..*|/*) exit 1;; esac
+          cp -r round21_kit/. ~/kit/ && cp "$FOLDER"/shorts/*.py ~/kit/ && { [ ! -d "$FOLDER/data" ] || cp -r "$FOLDER/data" ~/kit/; }
+          export REPO=$PWD; cd ~/kit && bash setup.sh && . ./env.sh
+          if [ -f "$REPO/$FOLDER/draw_setup.sh" ]; then . "$REPO/$FOLDER/draw_setup.sh"; fi
+          lscpu | grep -E 'Model name|^CPU\(s\)'; free -g | sed -n 2p; df -h ~ | tail -1
+      - name: draw
+        run: |
+          export REPO=$PWD SOUND_KIT=$PWD/$FOLDER/sound; cd ~/kit && . ./env.sh
+          "$PY" "$SCRIPT" make "$WHAT" 2>&1 & P=$!
+          while kill -0 $P 2>/dev/null; do sleep 60; date -u +%H:%M; tail -qn1 out/*/w0.log | cut -c1-120; done; wait $P
+          grep -h '^F ' out/*/w0.log | awk '{s+=$3} END {print NR" frames, "s/NR" s of drawing each"}'; ls -la out/*/parts
+          mkdir -p "$REPO/parts" && cp out/*/parts/*.mkv "$REPO/parts/"
+      - uses: actions/upload-artifact@v6
+        with: {name: 'part-${{ matrix.part.n }}', path: parts/*.mkv, retention-days: 1, compression-level: 0, if-no-files-found: error}
