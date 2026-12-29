@@ -117,7 +117,7 @@ b=a('fly55'); F.text(b,b+1.85,'*Barely*',y=380,size=130)
 # the counter stays in one spot from 47 to 56, and goes red on 56
 A,O=a('add'),a('one')+1.22+.06; F.number(A,O,lambda t:str(47+sum(t-A>=x+.07 for x in AT)),'grapes',y=CY,x=CX,size=150,bump=[A+x+.07 for x in AT]); F.number(O,a('motors'),lambda t:'*56*','grapes',y=CY,x=CX,size=150,key=(255,66,48,255),bump=[O])
 b=a('one'); F.text(b,b+.9,'*ONE* more grape',y=1160,size=104)
-b=a('fly56'); F.text(b+2.45,b+3.9,'*Nope*',y=400,size=150)
+b=a('fly56'); F.text(b+.3,b+1.9,'*FULL* power...',y=1400,size=104); F.text(b+1.95,b+3.05,'but it *SINKS*',y=1400,size=104); F.text(b+3.3,b+3.9,'*Nope*',y=400,size=150)
 b=a('motors'); F.text(b,b+2.0,'The motors have\nnothing *LEFT*',y=400)
 b=a('gust'); F.text(b,b+1.5,'Now add *WIND*',y=960,size=110); F.text(b+1.5,b+3.9,'35 stays.\n47 is *GONE*',y=960,size=110)
 b=a('gone'); F.text(b,b+2.2,"Lifting it\nisn't *FLYING* it",y=385)
