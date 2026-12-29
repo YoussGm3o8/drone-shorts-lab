@@ -28,7 +28,21 @@ Work on the local disk, copy back only finished files. ArduPilot and the flight 
 6. **Sound:** `F.sound=fn`, see the end of `example.py`. `$PY x.py sound` makes only the wav, in seconds.
 7. **Finish:** `$PY x.py finish` joins the parts, adds the sound and leaves `out/x/x.mp4` (1080x1920, 30 fps, about -13.5 LUFS). Sound changes without a new render: edit and run `finish` again. Captions, numbers, exposure and colour are in the parts, so for those keep the frames (`--keep`), delete the part and run `make` again, it only grades. `$PY x.py look 3.2` shows a finished frame.
 
-**Two machines:** give each its own shots (`make a b c` here, `make d e f` there), copy the parts into one `out/x/parts/` and run `finish` there. Split only at cuts, a shot needs its own neighbours.
+**On GitHub's machines** (free for a public repo, no computer of your own needed): put the short in the repo as a folder with `shorts/<short>.py` next to its other scripts and its `data/`. Then, in the repo:
+
+```
+bash round21_kit/tools/draw.sh ask grapes grapes.py 14      # a number of slices (up to 15), or a list: fly56 580-599 3/14
+git add draw.json && git commit -m "draw grapes" && git push  # this starts it, no other push does
+bash round21_kit/tools/draw.sh get ~/k21/out/grapes/parts   # when the run is green: fetch and unlock
+$PY grapes.py finish                                        # in ~/k21, then look at it
+bash round21_kit/tools/draw.sh clean                        # after the join: delete the temporary branch and the key
+```
+
+`ask` makes a throwaway key and writes `draw.json`, with only the public half in it. Each machine draws one part and locks it with that key, so nobody else can watch it, and the last job puts all of them on a branch `draw-tmp-<run>`. The other half of the key stays in `~/.draw_key`: lose it and the parts have to be drawn again. A part that failed is missing from the branch, ask for just that one again. If the short needs anything made before drawing, put it in `<folder>/draw_setup.sh` (see `grapes/`).
+
+Use it for final draws only. Stills, sheets and the flicker check are done before that on your own side. GitHub's machines are meant for work on the repo's own code, so no timer, one draw at a time, a few per short.
+
+**Two machines of your own:** give each its own part (`make 1/2` here, `make 2/2` there, or shots, or frames like `make 567-596`), copy the parts into one `out/x/parts/` and run `finish` there. A part draws 4 frames more on each side for the averaging and leaves them out of its file, so you can split anywhere. Files with shots and files with frame ranges mix, as long as together they are the whole short.
 
 Speed on 4 cores: 30 to 65 s a frame, close fur is the slowest. A 25 s short is 8 to 10 hours, half of that on two machines. Don't go smaller or lower to save time, that is what flickered. Keep the total short.
 
