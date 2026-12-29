@@ -25,8 +25,8 @@ Set up a copy of the kit first, its README says how, then put this round in it:
 ```
 cp -r ../round21_kit ~/k24 && cp shorts/*.py ~/k24 && cp -r data24 ~/k24 && cd ~/k24
 gunzip data24/*.gz
-patch -p1 < $OLDPWD/kit_fixes.patch       # two small fixes, see below
 bash setup.sh && . ./env.sh
+export R21_OLD=1                      # how these were drawn. Without it: sharper and steady, but many times slower
 $PY earthtex.py tex24                 # only for space.py
 $PY cut.py still 0.4,6.2              # two pictures
 $PY cut.py render && $PY cut.py finish
@@ -39,7 +39,7 @@ To fly them again you need ArduPilot 4.7.3 built for SITL and an ArduMorph clone
 - **Starting at 35 km:** ArduPilot's position filter doesn't accept being more than 10 km below where it was switched on. So the plane really rides the balloon up from the ground first, sped up.
 - **Thin air:** at 577 km/h and 33 km up the wing only feels as much air as at 56 km/h near the ground. Everything that depends on airspeed has to go by that number.
 - **More than 12 motors:** ArduMorph stops there, because most flight controllers do. SITL goes up to 32, so `flights/cut.py` gets around that check for the 16 motor drone.
-- **One smeared frame:** when a turn's quaternion flips sign between the two ends of the shutter, Blender blurs the thing through a full circle for that frame. `kit_fixes.patch` has a one line fix.
+- **One smeared frame:** when a turn's quaternion flips sign between the two ends of the shutter, Blender blurs the thing through a full circle for that frame. `kit_fixes.patch` was the one line fix, it's in the kit now.
 - **Sound:** the kit's whoosh was so loud that the limiter pushed everything else down. The same patch lowers it and lifts the quiet parts for phone speakers.
 - **Bent arm:** settings made for the bent shape gave no better result than the ones for the straight drone, so the short doesn't claim they help.
 

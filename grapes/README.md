@@ -29,15 +29,14 @@ In the wind there's an earlier limit. The drone has to lean to hold its place, a
 
 ```
 cp -r ../round21_kit ~/kg && cp shorts/*.py ~/kg && cp -r data ~/kg && cd ~/kg
-patch -p1 < $OLDPWD/../round24/kit_fixes.patch
 bash setup.sh && . ./env.sh
 $PY -c "import cv2; cv2.imwrite('tex/clouds_soft.png',cv2.GaussianBlur(cv2.imread('tex/clouds_golden.png',-1),(0,0),5.5))"   # softer sky
 export SOUND_KIT=$OLDPWD/sound
 $PY grapes.py still 1.2,14.5
-$PY grapes.py render 1 && $PY grapes.py finish
+$PY grapes.py make && $PY grapes.py finish
 ```
 
-About 80 minutes on 4 CPU cores. One process with 4 threads was a lot faster than 4 with one each.
+About 9 hours on 4 CPU cores, it draws in 1080x1920 and averages neighbouring frames so nothing flickers. `make ask hook` draws only those shots, so two machines can share it.
 
 ## What's staged
 

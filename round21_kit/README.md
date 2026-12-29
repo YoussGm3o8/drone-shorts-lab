@@ -2,7 +2,7 @@
 
 A path tracer (Blender's Cycles, run from python, no GPU) in place of the three.js engine, plus captions, colour and sound.
 
-- `r21/` the code. `world.py` sky and ground, `places.py` ready places, `craft.py` a worn quad, `old.py` vehicles from older rounds, `fx.py` dust, debris, rain, spray, sparks, tyre marks, `film.py` the driver, `post.py` colour and captions, `sound.py` sound and music
+- `r21/` the code. `world.py` sky and ground, `places.py` ready places, `craft.py` a worn quad, `old.py` vehicles from older rounds, `fx.py` dust, debris, rain, spray, sparks, tyre marks, `film.py` the driver, `steady.py` clean and flicker free frames, `post.py` colour and captions, `sound.py` sound and music
 - `example.py` two shots that use most of it. Copy it to start a short
 - `models/` vehicles saved from the older rounds: plane, vtol, theli (tandem heli), heli, jumpjet, car, buggy, tractor, workboat, hydro (foil boat), rov, penguin, freight. `old.load('models/plane.json')` finds the packed `.gz` by itself. Only car, plane and workboat are in the repo, make the others with `tools/getmodel.mjs`
 - `tools/getmodel.mjs` saves any other vehicle from an older round, `tools/export.py` turns a flight log into a track
@@ -22,12 +22,25 @@ Work on the local disk, copy back only finished files. ArduPilot and the flight 
 
 1. **Fly** in SITL as before, then `$PY tools/export.py <tag>` reads `runs/<tag>/flight.BIN` and writes `data/<tag>.json`: place, attitude and any log channel at 50 Hz.
 2. **Write `<short>.py`** from `example.py`. `T=Track('data/x.json')` gives `T.pos(t)`, `T.quat(t)`, `T.vel(t)`, `T.get('m1',t)`, `T.mark('text')`. A `@F.scene('name')` function builds a place once. A `@F.shot(seconds,'name')` function gets the time inside the shot and moves things and the camera. It must work from the time alone, frames are not drawn in order.
-3. **Look:** `$PY x.py still 1.2,4.5` (full look with captions, 12 s each, run two at a time), then `$PY x.py sheet 24` for the whole short on one page. Do both before a full render.
-4. **Render:** `$PY x.py render` in the background. One worker with all cores is as fast as several. It skips frames that exist, so a stopped render carries on. To redo a shot, delete its frames in `out/x/frames/`.
-5. **Sound:** `F.sound=fn`, see the end of `example.py`. `$PY x.py sound` makes only the wav, in seconds.
-6. **Finish:** `$PY x.py finish` grades, writes captions, mixes, and leaves `out/x/x.mp4` (1080x1920, 30 fps, about -13.5 LUFS). Captions, numbers, exposure, colour and sound change without a new render: edit and run `finish` again. `$PY x.py look 3.2` shows a finished frame.
+3. **Look:** `$PY x.py still 1.2,4.5` (full look with captions, about 40 s each, one at a time), then `$PY x.py sheet 24` for the whole short on one page. Do both before a full render.
+4. **Flicker check:** `$PY x.py flicker 3.2` on every kind of shot (a close one, grass, fur, leaves). It draws frames in a row, prints one number and leaves a picture `flicker_03.20.png`, the worst spot in 4 frames in a row. Up to .3 is steady, from .45 on the full render waits until it is fixed. Look at the picture too.
+5. **Render:** `$PY x.py make` in the background. It draws shot after shot, puts each one in `out/x/parts/NN_shot.mkv` (near lossless) and deletes its raw frames. `make fly gust` does only those shots, `make --keep` keeps the frames. It skips what is there, so a stopped render carries on. To redo a shot, delete its part. Look at every part at full size, some frames in a row, before you finish.
+6. **Sound:** `F.sound=fn`, see the end of `example.py`. `$PY x.py sound` makes only the wav, in seconds.
+7. **Finish:** `$PY x.py finish` joins the parts, adds the sound and leaves `out/x/x.mp4` (1080x1920, 30 fps, about -13.5 LUFS). Sound changes without a new render: edit and run `finish` again. Captions, numbers, exposure and colour are in the parts, so for those keep the frames (`--keep`), delete the part and run `make` again, it only grades. `$PY x.py look 3.2` shows a finished frame.
 
-Speed on 4 cores: about 5 s per frame at the standard size (576x1024 drawn, then sharpened up to 1080x1920), up to 7 with lots of water, glass or people-high grass right at the lens. A 20 s short is 600 frames. Keep the total short. For one close hero shot use `F.shot(...,spp=10)`. `Film(size=(720,1280),spp=8)` doubles the time and is hard to tell apart on a phone.
+**Two machines:** give each its own shots (`make a b c` here, `make d e f` there), copy the parts into one `out/x/parts/` and run `finish` there. Split only at cuts, a shot needs its own neighbours.
+
+Speed on 4 cores: 30 to 65 s a frame, close fur is the slowest. A 25 s short is 8 to 10 hours, half of that on two machines. Don't go smaller or lower to save time, that is what flickered. Keep the total short.
+
+### Why it draws this way
+
+The first version drew 576x1024 with 4 to 6 light samples a pixel, cleaned up each frame alone and enlarged it. The cleaner had too little to go on and painted new shapes in every frame, so fur, leaves and grass crawled. Now:
+
+- 1080x1920, at least 8 samples (a lower `spp=` in a shot is raised to 8), each frame cleaned at full size
+- a second pass of 3 s saves where every point moves, exactly, straight from the scene. Each frame is averaged with up to 4 on each side along that path, inside the same shot. A pixel only joins if the path leads back, the depth fits and the colour is close, so nothing smears. Things that move fast stay as drawn, they are motion blurred anyway
+- light sharpening, no grain
+
+`Film(steady=False)` or `R21_OLD=1` in front of a command gives the old look, to compare.
 
 ## Places
 
@@ -77,8 +90,8 @@ Motors follow the logged speed: `m.motors(ts,rps,gain,pan)`. `m.hit('glass'|'box
 - Captions stay inside y 270 to 1430, and x up to 925 below y 900. `F.text` and `F.number` already do. Leave the middle of the picture to the subject
 - A white or yellow thing in low sun burns out: lower the exposure, `F.shot(...,exposure=)` also takes a function of time
 - The storm and the night need more exposure than you think (2.4 to 2.8). Check at phone size
-- Two stills at once is fine, a still while a render runs slows both
-- Watch 4 frames in a row for flicker before the full render: `still 3.00,3.03,3.07,3.10`
-- Rendered frames are about 1 MB each, delete them when the short is done
+- One still at a time, a still while a render runs slows both
+- A still never shows flicker. Run `flicker` (step 4)
+- Raw frames are about 20 MB each, so render on the local disk with 5 GB free. `make` cleans up after each shot.
 
 Everything here is made by code. The only thing not made here is the MuseScore General sound font (MIT) that plays the music, and the Inter font (OFL).

@@ -2,6 +2,7 @@
 Used through Film:  F.text(t0,t1,'Which *wall* stops it?',hook=True)   F.number(t0,t1,lambda t:f'{v(t):.0f}','km/h')   python short.py finish"""
 import cv2, numpy as np, os, sys, subprocess, math, multiprocessing as mp
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from . import steady
 cv2.setNumThreads(1)
 W,H=1080,1920; CX=495; TOP,BOT=270,1430; FD='/usr/share/fonts/opentype/inter/'; YEL=(255,214,40); RED=(255,72,54); WHITE=(255,255,255)
 def font(sz,w='Black',disp=True):
@@ -112,7 +113,7 @@ def glow(im,amt=.05):
     h,w=im.shape[:2]; s=cv2.resize(im,(w//4,h//4),interpolation=cv2.INTER_AREA); s=np.minimum(s,40); b=sum(k*cv2.GaussianBlur(s,(0,0),q*w/720) for k,q in ((.5,2.5),(.3,9),(.2,34))); return im*(1-amt)+cv2.resize(b,(w,h),interpolation=cv2.INTER_LINEAR)*amt
 def develop(F,i,im,z,S,size=None):
     if len(S): im=puffs(im.astype(np.float32),z,S)
-    g={**F.gr,**(F.at(i)[0].grade or {})}; im=glow(im*2**F.expo(i),g.pop('glow',.05)); im=tone(im,F.lutf); im=up(im); return grade(im,i,**g)
+    g={**F.gr,**(F.at(i)[0].grade or {})}; im=glow(im*2**F.expo(i),g.pop('glow',.05)); im=tone(im,F.lutf); im=up(im) if F.steady else up_old(im); g.setdefault('grain',0. if F.steady else .011); return grade(im,i,**g)
 def still(F,i,p,out,size=None):
     im,z=load(p,True); im=develop(F,i,im,z,np.load(p[:-4]+'.npy')); F.ov.draw(im,(i+.5)/F.fps); im=(np.clip(im,0,1)*255).astype(np.uint8)[...,::-1]; cv2.imwrite(out,im if size is None else cv2.resize(im,size,interpolation=cv2.INTER_AREA),[1,93])
 GR=None
@@ -125,22 +126,32 @@ def grade(im,seed=0,contrast=.30,black=.03,white=.97,sat=1.10,warm=.0,teal=.012,
         im=im*(1-vig*GR)
     if grain: r=np.random.default_rng(seed); n=r.standard_normal((H//2,W//2),np.float32); n=cv2.resize(n,(W,H),interpolation=cv2.INTER_CUBIC); im=im+(n*grain)[...,None]*(1-np.abs(2*np.clip(l,0,1)-1)*.6)
     return np.clip(im*(1-fade),0,1)
-def up(im,sharp=.55):
+def up(im,sharp=.2):
+    if im.shape[:2]!=(H,W): im=cv2.resize(im,(W,H),interpolation=cv2.INTER_LANCZOS4)
+    d=im-cv2.GaussianBlur(im,(0,0),1.); return np.clip(im+np.clip(d*sharp,-.04,.04),0,1)
+def up_old(im,sharp=.55):
     im=cv2.resize(im,(W,H),interpolation=cv2.INTER_LANCZOS4); b=cv2.GaussianBlur(im,(0,0),1.5); d=im-b; return np.clip(im+np.clip(d*sharp,-.07,.07),0,1)
 def _one(i):
-    F=_F; x,j=F.at(i); lo=i-j; hi=lo+x.n-1; f=lambda k:F.path(k); im,z=calm(f,i,lo,hi) if F.calm else load(f(i),True); t=(i+.5)/F.fps; im=develop(F,i,im,z,np.load(f(i)[:-4]+'.npy'))
+    F=_F; x,j=F.at(i); lo=i-j; hi=lo+x.n-1; f=lambda k:F.path(k); im,z=steady.mix(F,i,lo,hi) if F.steady else calm(f,i,lo,hi) if F.calm else load(f(i),True); t=(i+.5)/F.fps; im=develop(F,i,im,z,np.load(f(i)[:-4]+'.npy'))
     fl=0
     for (a,s) in F.flashes:
         if 0<=t-a<.2: fl=max(fl,s*math.exp(-(t-a)*22))
     if fl: im=im+(1-im)*fl
     F.ov.draw(im,t); return (np.clip(im,0,1)*255+.5).astype(np.uint8)
 def frame(F,i): global _F; _F=F; return _one(i)
-def video(F,out,workers=4,crf=16):
-    global _F; _F=F; miss=[i for i in range(F.n) if not os.path.exists(F.path(i))]
+def count(f): return int(subprocess.run(['ffprobe','-v','error','-count_packets','-select_streams','v','-show_entries','stream=nb_read_packets','-of','csv=p=0',f],capture_output=True,text=True).stdout.strip().strip(',') or 0)
+def concat(F,P,out,crf=16):
+    """the shots in order, one encode"""
+    for p,x in zip(P,F.shots):
+        if count(p)!=x.n: raise SystemExit(f'{p} has {count(p)} frames, not {x.n}')
+    l=out+'.txt'; open(l,'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in P)); subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',l,'-an','-r',str(F.fps),'-c:v','libx264','-preset','slow','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out],check=True); os.remove(l)
+    if count(out)!=F.n: raise SystemExit(f'{out} has {count(out)} frames, not {F.n}')
+def video(F,out,workers=4,crf=16,a=0,b=None):
+    global _F; _F=F; b=F.n-1 if b is None else b; miss=[i for i in range(a,b+1) if not os.path.exists(F.path(i))]
     if miss: raise SystemExit(f'{len(miss)} frames missing, first {miss[0]}')
     p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(F.fps),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','fast','-crf',str(crf),'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out],stdin=subprocess.PIPE)
     with mp.get_context('fork').Pool(workers) as P:
-        for q in P.imap(_one,range(F.n),chunksize=2): p.stdin.write(q.tobytes())
+        for q in P.imap(_one,range(a,b+1),chunksize=max(2,min(12,(b-a+1)//(3*workers)))): p.stdin.write(q.tobytes())
     p.stdin.close()
     if p.wait(): raise SystemExit('ffmpeg failed')
 def join(v,a,out):

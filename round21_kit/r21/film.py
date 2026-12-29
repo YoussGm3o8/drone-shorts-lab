@@ -10,15 +10,18 @@
 
     python shorts/walls.py still 3.2 [--k .5]     one picture at 3.2 s
     python shorts/walls.py sheet [n]              small pictures of the whole short
-    python shorts/walls.py render [workers]       all frames, carries on where it stopped
+    python shorts/walls.py flicker 3.2 [n]        n frames in a row from 3.2 s, how much they shake, and a page to look at
+    python shorts/walls.py make [shot shot ..]    draws shot by shot, each one ends as out/walls/parts/NN_shot.mkv and its frames are deleted (--keep keeps them)
+    python shorts/walls.py finish                 joins the parts, adds the sound
+    python shorts/walls.py render [workers]       all frames at once, carries on where it stopped. finish works on these too
 Motion blur is real: the shot is asked for a moment before and after each frame, so everything you move smears, and never across a cut."""
 import bpy, sys, os, time, math, subprocess, numpy as np, types
 from mathutils import Vector as V, Quaternion, Matrix, Euler
-from . import core, geo, mats, world, craft, post
+from . import core, geo, mats, world, craft, post, steady
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class NOW: sprites=[]; late=[]; main=True; t=0.; shot=None; film=None; k=1.; dt=1/30
 class Film:
-    def __init__(s,name,size=(576,1024),spp=6,fps=30,exposure=0.,blur=.5,look='AgX - Medium High Contrast',calm=True): s.name=name; s.calm=calm; s.gr={}; s.ov=post.Overlay(); s.text=s.ov.text; s.number=s.ov.number; s.flashes=[]; s.sound=None; s.size=size; s.spp=spp; s.fps=fps; s.exposure=exposure; s.blur=blur; s.look=look; s.lut(); s.scenes={}; s.shots=[]; s.cur=None; s.out=os.path.join(os.environ.get('R21_OUT',os.path.join(ROOT,'out')),name); NOW.film=s
+    def __init__(s,name,size=None,spp=None,fps=30,exposure=0.,blur=.5,look='AgX - Medium High Contrast',calm=True,steady=None): s.name=name; s.calm=calm; s.steady=not os.environ.get('R21_OLD') if steady is None else steady; size=size or ((1080,1920) if s.steady else (576,1024)); spp=max(8,spp or 8) if s.steady else spp or 6; s.gr={}; s.ov=post.Overlay(); s.text=s.ov.text; s.number=s.ov.number; s.flashes=[]; s.sound=None; s.size=size; s.spp=spp; s.fps=fps; s.exposure=exposure; s.blur=blur; s.look=look; s.lut(); s.scenes={}; s.shots=[]; s.cur=None; s.out=os.path.join(os.environ.get('R21_OUT',os.path.join(ROOT,'out')),name); NOW.film=s
     def lut(s):
         s.lutf=os.path.join(world.CACHE,'lut_'+''.join(c for c in s.look if c.isalnum())+'.png'); os.makedirs(world.CACHE,exist_ok=True)
         if not os.path.exists(s.lutf): core.reset(8,8,1); core.bake_lut(s.look,s.lutf)
@@ -48,20 +51,24 @@ class Film:
         A=np.empty((len(s.obs),13),np.float64)
         for i,o in enumerate(s.obs): A[i,:3]=o.location; A[i,3:7]=o.rotation_quaternion; A[i,7:10]=o.rotation_euler; A[i,10:]=o.scale
         return A
-    def frame(s,i,k=1.,path=None,spp=None,threads=0,save=True):
-        x,j=s.at(i); s.open(x.scene,k,threads); sc=bpy.context.scene; bl=s.blur if x.blur is None else x.blur; sc.cycles.samples=spp or x.spp or s.spp; sc.render.use_motion_blur=bl>0; sc.render.motion_blur_shutter=max(bl,.01); t=j/s.fps; h=.5/s.fps; NOW.shot=x; NOW.k=k; NOW.T=i/s.fps; sc.cycles.seed=i
+    def frame(s,i,k=1.,path=None,spp=None,threads=0,save=True,motion=False):
+        """motion=True: no blur, and the exact way every point goes to the frame before and after (needs use_pass_vector)"""
+        x,j=s.at(i); s.open(x.scene,k,threads); sc=bpy.context.scene; bl=s.blur if x.blur is None else x.blur; sc.cycles.samples=spp or (max(s.spp,x.spp or 0) if s.steady else x.spp or s.spp); sc.render.use_motion_blur=bl>0; sc.render.motion_blur_shutter=max(bl,.01); t=j/s.fps; h=(1. if motion else .5)/s.fps; NOW.shot=x; NOW.k=k; NOW.T=i/s.fps; sc.cycles.seed=i
         K=[]
         NOW.main=False
-        for u in (-h,h) if bl else ():
+        for u in (-h,h) if bl or motion else ():
             NOW.t=t+u; x.f(s.S,t+u); K.append(s._get())
         NOW.main=True; NOW.t=t; NOW.sprites=[]; NOW.late=[]; x.f(s.S,t); [q() for q in NOW.late]; M=s._get()
-        if bl:
-            a,b=K; d=np.abs(b-a).max(1)>1e-9
+        if bl or motion:
+            a,b=K
+            for z in K: z[(z[:,3:7]*M[:,3:7]).sum(1)<0,3:7]*=-1          # q and -q are the same turn: without this the shutter sweeps a full circle for one frame
+            d=np.abs(b-a).max(1)>1e-9
             for n,o in enumerate(s.obs):
                 if not d[n] and n not in s.keys: continue
                 if n not in s.keys: s.keys[n]=s._curves(o)
-                for (c,fc) in s.keys[n]: fc.keyframe_points.foreach_set('co',(.5,a[n,c],1,M[n,c],1.5,b[n,c])); fc.update()
-        sc.frame_set(1); 
+                for (c,fc) in s.keys[n]: fc.keyframe_points.foreach_set('co',(0 if motion else .5,a[n,c],1,M[n,c],2 if motion else 1.5,b[n,c])); fc.update()
+        sc.frame_set(1)
+        if motion: sc.render.use_motion_blur=False; sc.camera.data.dof.use_dof=False
         if path: sc.render.filepath=path
         t0=time.time(); bpy.ops.render.render(write_still=bool(path)); S=np.concatenate(NOW.sprites) if NOW.sprites else np.zeros((0,17)); path and np.save(path[:-4]+'.npy',S.astype(np.float32)); return time.time()-t0
     def _curves(s,o):
@@ -72,16 +79,39 @@ class Film:
         return r
     def path(s,i): return os.path.join(s.out,'frames',f'{i:05d}.exr')
     def expo(s,i): x,j=s.at(i); e=s.exposure if x.exposure is None else x.exposure; return e(j/s.fps) if callable(e) else e
-    def work(s,wid,threads):
+    def span(s,name):
+        """first and last frame of a shot"""
+        a=0
+        for x in s.shots:
+            if x.name==name: return a,a+x.n-1
+            a+=x.n
+        raise SystemExit(f'no shot {name}, there is '+' '.join(x.name for x in s.shots))
+    def part(s,name): return os.path.join(s.out,'parts',f'{[x.name for x in s.shots].index(name):02d}_{name}.mkv')
+    def draw(s,i,path,k=1.,spp=None,threads=0): return steady.draw(s,i,path,spp,threads,k) if s.steady else s.frame(i,k,path,spp,threads)
+    def work(s,wid,threads,I=None):
         """take the next free block of frames until none is left"""
-        L=os.path.join(s.out,'claim'); B=10
-        for b in range(0,s.n,B):
+        L=os.path.join(s.out,'claim'); B=10; I=list(range(s.n)) if I is None else I
+        for b in range(0,len(I),B):
             try: os.mkdir(os.path.join(L,str(b)))
             except FileExistsError: continue
-            for i in range(b,min(b+B,s.n)):
+            for i in I[b:b+B]:
                 p=s.path(i)
                 if os.path.exists(p): continue
-                q=p[:-4]+'_part.exr'; dt=s.frame(i,path=q,threads=threads); os.replace(q[:-4]+'.npy',p[:-4]+'.npy'); os.replace(q,p); print('F',i,round(dt,2),flush=True)
+                q=p[:-4]+'_part.exr'; dt=s.draw(i,q,threads=threads); [os.replace(q[:-4]+e,p[:-4]+e) for e in ('.npy','_v.exr') if os.path.exists(q[:-4]+e)]; os.replace(q,p); print('F',i,round(dt,2),flush=True)
+    def render(s,w=1,shots=None):
+        import shutil; I=[i for x in shots for i in range(s.span(x)[0],s.span(x)[1]+1)] if shots else range(s.n); c=os.path.join(s.out,'claim'); shutil.rmtree(c,ignore_errors=True); os.makedirs(c); os.makedirs(os.path.join(s.out,'frames'),exist_ok=True); th=max(1,(os.cpu_count() or 4)//w); t0=time.time(); print('have',len([1 for i in I if os.path.exists(s.path(i))]),'of',len(I),flush=True)
+        P=[subprocess.Popen([sys.executable,sys.argv[0],'worker',str(j),str(th),*(shots or ())],stdout=open(os.path.join(s.out,f'w{j}.log'),'a'),stderr=subprocess.STDOUT) for j in range(w)]; [p.wait() for p in P]
+        miss=[i for i in I if not os.path.exists(s.path(i))]; print('RENDERED' if not miss else f'MISSING {len(miss)} frames, first {miss[0]}, look in w*.log',round(time.time()-t0),'s',flush=True); return not miss
+    def make(s,shots,keep=False):
+        os.makedirs(os.path.join(s.out,'parts'),exist_ok=True)
+        for x in shots or [x.name for x in s.shots]:
+            f=s.part(x); a,b=s.span(x)
+            if os.path.exists(f): print('has',f); continue
+            if not s.render(1,[x]): raise SystemExit('stopped at '+x)
+            post.video(s,f[:-4]+'_part.mkv',crf=10,a=a,b=b); n=post.count(f[:-4]+'_part.mkv')
+            if n!=b-a+1: raise SystemExit(f'{f} has {n} frames, not {b-a+1}')
+            os.replace(f[:-4]+'_part.mkv',f); print('MADE',f,n,'frames',round(os.path.getsize(f)/1e6),'MB',flush=True)
+            if not keep: [os.remove(s.path(i)[:-4]+e) for i in range(a,b+1) for e in ('.exr','_v.exr','.npy') if os.path.exists(s.path(i)[:-4]+e)]
     def wav(s,f):
         from . import sound; m=sound.Mix(s.dur); s.sound(m); m.save(f); print(f)
     def main(s):
@@ -91,7 +121,7 @@ class Film:
             for x in s.shots: print(f'{t:6.2f} {x.dur:5.2f} {x.name}'); t+=x.n/s.fps
             print(f'{s.dur:6.2f} s, {s.n} frames')
         elif a[0]=='still':
-            for q in a[1].split(','): f=os.path.join(s.out,f'still_{float(q):05.2f}'); i=int(float(q)*s.fps); d=s.frame(i,k or 1,f+'.exr',spp); post.still(s,i,f+'.exr',f+'.jpg'); print(f+'.jpg',round(d,1),flush=True)
+            for q in a[1].split(','): f=os.path.join(s.out,f'still_{float(q):05.2f}'); i=int(float(q)*s.fps); d=s.draw(i,f+'.exr',k or 1,spp); post.still(s,i,f+'.exr',f+'.jpg'); os.path.exists(f+'_v.exr') and os.remove(f+'_v.exr'); print(f+'.jpg',round(d,1),flush=True)
         elif a[0]=='sheet':
             from PIL import Image; n=int(a[1]) if len(a)>1 and a[1].isdigit() else 24; I=[int((j+.5)*s.n/n) for j in range(n)]; w=int(a[a.index('--part')+1].split('/')[0]) if '--part' in a else None
             if w is None:
@@ -104,15 +134,14 @@ class Film:
             import cv2
             for q in a[1].split(','): i=int(float(q)*s.fps); f=os.path.join(s.out,f'look_{float(q):05.2f}.jpg'); cv2.imwrite(f,post.frame(s,i)[...,::-1],[1,93]); print(f)
         elif a[0]=='finish':
-            f=os.path.join(s.out,s.name); post.video(s,f+'_silent.mp4'); 
+            f=os.path.join(s.out,s.name); P=[s.part(x.name) for x in s.shots]; post.concat(s,P,f+'_silent.mp4') if all(map(os.path.exists,P)) else post.video(s,f+'_silent.mp4')
             if s.sound: s.wav(f+'.wav'); post.join(f+'_silent.mp4',f+'.wav',f+'.mp4')
             print(f+'.mp4')
         elif a[0]=='sound': s.wav(os.path.join(s.out,s.name)+'.wav')
-        elif a[0]=='worker': s.work(int(a[1]),int(a[2]))
-        elif a[0]=='render':
-            import shutil; w=int(a[1]) if len(a)>1 and a[1].isdigit() else 1; c=os.path.join(s.out,'claim'); shutil.rmtree(c,ignore_errors=True); os.makedirs(c); os.makedirs(os.path.join(s.out,'frames'),exist_ok=True); th=max(1,(os.cpu_count() or 4)//w); t0=time.time(); have=len([1 for i in range(s.n) if os.path.exists(s.path(i))]); print('have',have,'of',s.n,flush=True)
-            P=[subprocess.Popen([sys.executable,sys.argv[0],'worker',str(j),str(th)],stdout=open(os.path.join(s.out,f'w{j}.log'),'w'),stderr=subprocess.STDOUT) for j in range(w)]; [p.wait() for p in P]
-            miss=[i for i in range(s.n) if not os.path.exists(s.path(i))]; print('RENDERED' if not miss else f'MISSING {len(miss)} frames, first {miss[0]}, look in w*.log',round(time.time()-t0),'s',flush=True)
+        elif a[0]=='worker': s.work(int(a[1]),int(a[2]),[i for x in a[3:] for i in range(s.span(x)[0],s.span(x)[1]+1)] if a[3:] else None)
+        elif a[0]=='make': s.make([x for x in a[1:] if x[0]!='-'],'--keep' in a)
+        elif a[0]=='flicker': steady.check(s,float(a[1]),int(a[2]) if len(a)>2 else 8)
+        elif a[0]=='render': s.render(int(a[1]) if len(a)>1 and a[1].isdigit() else 1,[x for x in a[1:] if not x.isdigit()])
 # ---- small helpers for shots
 cl=lambda x,a=0.,b=1.: a if x<a else b if x>b else x
 def ease(x,a=0.,b=1.,lo=0.,hi=1.): u=cl((x-a)/(b-a)); u=u*u*u*(u*(6*u-15)+10); return lo+(hi-lo)*u

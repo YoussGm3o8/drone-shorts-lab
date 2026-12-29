@@ -31,8 +31,8 @@ Set up a copy of [round21_kit](../round21_kit) first, its README says how. Then,
 ```
 cp ../round22/shorts/*.py . && mkdir -p data && cp ../round22/data/*.json data/
 cp ../round22/kit_changes/*.py r21/
-patch -p1 < ../round24/kit_fixes.patch   # no one-frame smears, quieter whooshes
 . ./env.sh
+export R21_OLD=1                  # how these were drawn. Without it: sharper and steady, but many times slower
 $PY strap.py still 1.2,6.0        # two pictures
 $PY strap.py render               # every frame, slow, carries on where it stopped
 $PY strap.py finish               # out/strap/strap.mp4
