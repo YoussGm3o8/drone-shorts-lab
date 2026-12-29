@@ -24,6 +24,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [round21_kit](round21_kit) | The renderer for rounds 21 to 24: a path tracer (Blender Cycles run from python) with places, worn vehicles, dust, water and rain, sound and captions. Comes with one finished short: which wall stops a drone? |
 | [round22](round22) | Multicopters: a battery with no strap, a race against a train in a tunnel, 100 tennis balls against one drone, 45 drones where the top one gets switched off |
 | [round24](round24) | ArduMorph and dev conference topics: a plane dropped from 35 km, a drone sawn in half in flight, 16 drones lifting a car, a cake delivery, a drone with a bent arm |
+| [grapes](grapes) | How many grapes can a drone lift? A 249 g quad with a bowl on top, 35 to 56 grapes, with and without wind |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
