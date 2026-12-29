@@ -1,32 +1,36 @@
-# Draws a short on GitHub's machines, split over several of them. Started by hand only, see round21_kit/README.md
+# Draws a short on GitHub's machines, split over several of them. Starts only by hand, or by a commit that changes draw.json. See round21_kit/README.md
 name: draw a short
 on:
+  push: {branches: [main], paths: [draw.json]}
   workflow_dispatch:
     inputs:
       folder: {description: 'folder of the short, like grapes', required: true, type: string}
       script: {description: 'its script, like grapes.py', required: true, type: string}
       what: {description: 'a number of slices (14), or shots and frame ranges (fly56 580-599 3/14)', required: true, type: string, default: '14'}
-run-name: draw ${{ inputs.folder }} ${{ inputs.what }}
+run-name: ${{ inputs.folder && format('draw {0} {1}', inputs.folder, inputs.what) || github.event.head_commit.message }}
 permissions: {contents: read}
 concurrency: {group: draw, cancel-in-progress: false}
 jobs:
   kit:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    outputs: {list: '${{ steps.l.outputs.list }}'}
+    outputs: {list: '${{ steps.l.outputs.list }}', folder: '${{ steps.l.outputs.folder }}', script: '${{ steps.l.outputs.script }}'}
     steps:
+      - uses: actions/checkout@v6
+        with: {sparse-checkout: round21_kit}
       - id: l
-        env: {WHAT: '${{ inputs.what }}'}
+        env: {FOLDER: '${{ inputs.folder }}', SCRIPT: '${{ inputs.script }}', WHAT: '${{ inputs.what }}'}
         run: |
           python3 - <<'P'
           import os,re,json
-          w=os.environ['WHAT'].split(); n=int(w[0]) if len(w)==1 and w[0].isdigit() else 0
+          e=os.environ; q={k:e[k.upper()] for k in ('folder','script','what')}
+          if not q['folder']: q=json.load(open('draw.json'))
+          assert re.fullmatch(r'\w[\w-]*',q['folder']) and re.fullmatch(r'\w+\.py',q['script']),'folder or script name'
+          w=str(q['what']).split(); n=int(w[0]) if len(w)==1 and w[0].isdigit() else 0
           if n: w=[f'{j}/{n}' for j in range(1,n+1)]
           assert 0<len(w)<=15 and all(re.fullmatch(r'[\w/-]+',x) for x in w),'1 to 15 parts, please'
-          print(w); open(os.environ['GITHUB_OUTPUT'],'a').write('list='+json.dumps([{'n':i,'what':x} for i,x in enumerate(w)])+'\n')
+          print(q,w); open(e['GITHUB_OUTPUT'],'a').write(f"folder={q['folder']}\nscript={q['script']}\n"+'list='+json.dumps([{'n':i,'what':x} for i,x in enumerate(w)])+'\n')
           P
-      - uses: actions/checkout@v6
-        with: {sparse-checkout: round21_kit}
       - uses: actions/setup-python@v6
         with: {python-version: '3.13'}
       - id: c
@@ -45,13 +49,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix: {part: '${{ fromJSON(needs.kit.outputs.list) }}'}
-    env: {FOLDER: '${{ inputs.folder }}', SCRIPT: '${{ inputs.script }}', WHAT: '${{ matrix.part.what }}'}
+    env: {FOLDER: '${{ needs.kit.outputs.folder }}', SCRIPT: '${{ needs.kit.outputs.script }}', WHAT: '${{ matrix.part.what }}'}
     steps:
       - uses: actions/checkout@v6
         with:
           sparse-checkout: |
             round21_kit
-            ${{ inputs.folder }}
+            ${{ needs.kit.outputs.folder }}
       - uses: actions/setup-python@v6
         with: {python-version: '3.13'}
       - uses: actions/cache/restore@v5
