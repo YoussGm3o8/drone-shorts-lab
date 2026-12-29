@@ -1,4 +1,5 @@
 # Draws a short on GitHub's machines, split over several of them. Starts only by hand, or by a commit that changes draw.json. See round21_kit/README.md
+# The finished parts are locked with the public key in draw.json before they leave the machine, only who made the key can open them
 name: draw a short
 on:
   push: {branches: [main], paths: [draw.json]}
@@ -14,7 +15,7 @@ jobs:
   kit:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    outputs: {list: '${{ steps.l.outputs.list }}', folder: '${{ steps.l.outputs.folder }}', script: '${{ steps.l.outputs.script }}'}
+    outputs: {list: '${{ steps.l.outputs.list }}', folder: '${{ steps.l.outputs.folder }}', script: '${{ steps.l.outputs.script }}', key: '${{ steps.l.outputs.key }}'}
     steps:
       - uses: actions/checkout@v6
         with: {sparse-checkout: round21_kit}
@@ -24,12 +25,12 @@ jobs:
           python3 - <<'P'
           import os,re,json
           e=os.environ; q={k:e[k.upper()] for k in ('folder','script','what')}
-          if not q['folder']: q=json.load(open('draw.json'))
-          assert re.fullmatch(r'\w[\w-]*',q['folder']) and re.fullmatch(r'\w+\.py',q['script']),'folder or script name'
+          d=json.load(open('draw.json')); q=q if q['folder'] else d; key=d['key']
+          assert re.fullmatch(r'\w[\w-]*',q['folder']) and re.fullmatch(r'\w+\.py',q['script']) and re.fullmatch(r'[A-Za-z0-9+/=]{500,4000}',key),'folder, script name or key'
           w=str(q['what']).split(); n=int(w[0]) if len(w)==1 and w[0].isdigit() else 0
           if n: w=[f'{j}/{n}' for j in range(1,n+1)]
           assert 0<len(w)<=15 and all(re.fullmatch(r'[\w/-]+',x) for x in w),'1 to 15 parts, please'
-          print(q,w); open(e['GITHUB_OUTPUT'],'a').write(f"folder={q['folder']}\nscript={q['script']}\n"+'list='+json.dumps([{'n':i,'what':x} for i,x in enumerate(w)])+'\n')
+          print(q['folder'],q['script'],w); open(e['GITHUB_OUTPUT'],'a').write(f"folder={q['folder']}\nscript={q['script']}\nkey={key}\n"+'list='+json.dumps([{'n':i,'what':x} for i,x in enumerate(w)])+'\n')
           P
       - uses: actions/setup-python@v6
         with: {python-version: '3.13'}
@@ -49,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: {part: '${{ fromJSON(needs.kit.outputs.list) }}'}
-    env: {FOLDER: '${{ needs.kit.outputs.folder }}', SCRIPT: '${{ needs.kit.outputs.script }}', WHAT: '${{ matrix.part.what }}'}
+    env: {FOLDER: '${{ needs.kit.outputs.folder }}', SCRIPT: '${{ needs.kit.outputs.script }}', WHAT: '${{ matrix.part.what }}', KEY: '${{ needs.kit.outputs.key }}'}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -79,5 +80,25 @@ jobs:
           while kill -0 $P 2>/dev/null; do sleep 60; date -u +%H:%M; tail -qn1 out/*/w0.log | cut -c1-120; done; wait $P
           grep -h '^F ' out/*/w0.log | awk '{s+=$3} END {print NR" frames, "s/NR" s of drawing each"}'; ls -la out/*/parts
           mkdir -p "$REPO/parts" && cp out/*/parts/*.mkv "$REPO/parts/"
+      - name: lock
+        run: |
+          echo "$KEY" | base64 -d > key.der; mkdir locked
+          for f in parts/*.mkv; do openssl cms -encrypt -binary -stream -aes-256-cbc -in "$f" -outform DER -out "locked/$(basename "$f").locked" -keyform DER -recip key.der; done; ls -la locked
       - uses: actions/upload-artifact@v6
-        with: {name: 'part-${{ matrix.part.n }}', path: parts/*.mkv, retention-days: 1, compression-level: 0, if-no-files-found: error}
+        with: {name: 'part-${{ matrix.part.n }}', path: locked/*.locked, retention-days: 1, compression-level: 0, if-no-files-found: error}
+  collect:
+    needs: draw
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: write, actions: read}
+    env: {B: 'draw-tmp-${{ github.run_id }}', GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v6
+        with: {sparse-checkout: round21_kit}
+      - name: put the locked parts on a temporary branch
+        run: |
+          gh run download ${{ github.run_id }} -D ../got && ls -la ../got/*
+          git checkout -q --orphan "$B" && git rm -rqf --sparse . && cp ../got/*/*.locked . && git add --sparse -- *.locked
+          git config user.name YoussGm3o8 && git config user.email YoussGm3o8@users.noreply.github.com
+          git commit -qm "locked parts of one draw, gets deleted" && git push origin "HEAD:refs/heads/$B"
