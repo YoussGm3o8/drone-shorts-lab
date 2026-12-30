@@ -44,6 +44,8 @@ FUR=dict(furb=((.40,.185,.066),(.52,.265,.105)),furl=((.70,.49,.28),(.80,.61,.39
 for _n,(_a,_b) in FUR.items():
     mats.REG[_n]=(lambda n,a,b:lambda:furm(n,a,b))(_n,_a,_b); mats.REG[_n+'s']=(lambda n,a:lambda:mats.flat(n+'s',tuple(x*.55 for x in a),.95))(_n,_a)
 @mat
+def mouthm(): return mats.flat('mouthm',(.014,.011,.010),.95,Coat_Weight=0.,Specular_IOR_Level=.05)
+@mat
 def nosem(): return mats.flat('nosem',(.014,.011,.010),.22,Coat_Weight=.6)
 @mat
 def eyem(): return mats.flat('eyem',(.006,.004,.003),.06,Coat_Weight=1.)
@@ -166,7 +168,7 @@ class Bear:
         for j in (-1,1): egg(f'{name}e{j}',h,[((-.006,j*.052,.098),(.012,.024,.024),None)],'furb',12+j); egg(f'{name}i{j}',h,[((.004,j*.052,.098),(.006,.015,.015),None)],'furl',14+j,L=.0025)
         B=Builder(); v,f=uvball(.010,.014,.009,20,12)
         with B.at((.0745,0,.047)): B.add('nosem',v,f)
-        B.tube('nosem',[(.0772,0,.040),(.0785,0,.033)],.0011,6); B.tube('nosem',[(.0785,0,.033),(.0775,.0055,.0290),(.0735,.0125,.0285)],.0011,6); B.tube('nosem',[(.0785,0,.033),(.0775,-.0055,.0290),(.0735,-.0125,.0285)],.0011,6)
+        B.tube('mouthm',[(.0772,0,.040),(.0785,0,.033)],.0011,6); B.tube('mouthm',[(.0785,0,.033),(.0775,.0055,.0290),(.0735,.0125,.0285)],.0011,6); B.tube('mouthm',[(.0785,0,.033),(.0775,-.0055,.0290),(.0735,-.0125,.0285)],.0011,6)
         if headset:
             B.tube('arm47',[(-.004,.0735*math.cos(a),.044+.0690*math.sin(a)) for a in np.linspace(0,math.pi,15)],.0050,10)
             for j in (-1,1): B.cyl('arm47',.0200,.010,(-.004,j*.0680,.044),'y',36,.003); B.cyl('hsred',.0185,.008,(-.004,j*.0765,.044),'y',36,.003)
@@ -181,8 +183,8 @@ class Bear:
         for j in (-1,1):
             u=empty(f'{name}u{j}',s.hip); u.rotation_mode='QUATERNION'; l=empty(f'{name}w{j}',s.hip); l.rotation_mode='QUATERNION'; p=empty(f'{name}p{j}',s.hip); p.rotation_mode='QUATERNION'
             egg(f'{name}ua{j}',u,[((s.L1/2,0,0),(s.L1/2+.018,.0190,.0190),None)],'furb',20+j); egg(f'{name}la{j}',l,[((s.L2/2,0,0),(s.L2/2+.012,.0172,.0172),None)],'furb',22+j); egg(f'{name}pw{j}',p,[((0,0,0),(.0200,.0195,.0205),None)],'furb',24+j); egg(f'{name}pp{j}',p,[((.0145,0,0),(.0075,.0125,.0128),None)],'furl',26+j,L=.0022); s.arm.append((u,l,p))
-    def pose(s,pos=(0,0,0),yaw=0.,lean=0.,twist=0.,look=None,nod=0.,tilt=0.,turn=0.,hands=(None,None),palm=(None,None),cheeks=0.,blink=0.,bob=0.):
-        """lean, nod, tilt, turn in degrees. look: a point in the world for the face to follow. palm: which way each palm faces in the world. hands are (right, left)"""
+    def pose(s,pos=(0,0,0),yaw=0.,lean=0.,twist=0.,look=None,nod=0.,tilt=0.,turn=0.,hands=(None,None),palm=(None,None),cheeks=0.,blink=0.,bob=0.,reach=1.):
+        """lean, nod, tilt, turn in degrees. look: a point in the world for the face to follow. reach: 0 leaves the arms hanging, 1 puts the paws at hands, in between on the way. palm: which way each palm faces in the world. hands are (right, left)"""
         k=s.k; s.root.location=pos; s.root.rotation_euler=(0,0,yaw*D); Rr=Matrix.Rotation(yaw*D,3,'Z'); Rh=Rr@Matrix.Rotation(twist*D,3,'Z')@Matrix.Rotation(lean*D,3,'Y'); hl=V((0,0,s.HIP+bob)); s.hip.location=hl; s.hip.rotation_quaternion=(Rr.inverted()@Rh).to_quaternion(); W=lambda p:V(pos)+Rr@(k*hl)+Rh@(k*V(p)); inv=lambda p:(Rh.inverted()@(V(p)-V(pos)-Rr@(k*hl)))/k
         q=Euler((tilt*D,nod*D,turn*D)).to_quaternion()
         if look is not None:
@@ -191,7 +193,7 @@ class Bear:
         for e in s.eyes: e.scale=(1,1,1-.9*blink)
         for i,c in enumerate(s.ch): z=.55+.75*cheeks if cheeks>0 else .30; c.scale=(z,z,z)
         for i,j in enumerate((-1,1)):
-            S=V((.010,j*s.SH,.106)); T=inv(hands[i]) if hands[i] is not None else S+V((.030,j*.030,-.092)); d=T-S; L=min(d.length,(s.L1+s.L2)*.995); d.normalize(); T=S+d*L; a=(s.L1**2-s.L2**2+L*L)/(2*L); h=math.sqrt(max(0,s.L1**2-a*a)); po=V((-.35,j*1.,-.8)); po=(po-d*po.dot(d)).normalized(); E=S+d*a+po*h; u,l,p=s.arm[i]; u.location=S; u.rotation_quaternion=(E-S).to_track_quat('X','Z'); l.location=E; l.rotation_quaternion=(T-E).to_track_quat('X','Z'); p.location=T; dd=Rh.inverted()@V(palm[i]) if palm[i] is not None else (T-E); p.rotation_quaternion=dd.to_track_quat('X','Z')
+            S=V((.010,j*s.SH,.106)); T=S+V((.030,j*.030,-.092)); T=T.lerp(inv(hands[i]),reach) if hands[i] is not None else T; d=T-S; L=min(d.length,(s.L1+s.L2)*.995); d.normalize(); T=S+d*L; a=(s.L1**2-s.L2**2+L*L)/(2*L); h=math.sqrt(max(0,s.L1**2-a*a)); po=V((-.35,j*1.,-.8)); po=(po-d*po.dot(d)).normalized(); E=S+d*a+po*h; u,l,p=s.arm[i]; u.location=S; u.rotation_quaternion=(E-S).to_track_quat('X','Z'); l.location=E; l.rotation_quaternion=(T-E).to_track_quat('X','Z'); p.location=T; dd=Rh.inverted()@V(palm[i]) if palm[i] is not None else (T-E); p.rotation_quaternion=dd.to_track_quat('X','Z')
         s.W=W; s.H=lambda p:W(s.NECK+q@V(p))
 # ---------------------------------------------------------------- the place
 LEAF=[(.35,0,0)]+[(d*math.cos(q*D)+.0,d*math.sin(q*D),-.20*d*d*math.sin(q*D)**2-.10*(d*math.cos(q*D))**2+.05*math.sin(q*.08)) for q,d in ((-150,.52),(-118,.62),(-90,.66),(-62,.88),(-32,.74),(0,1.),(32,.74),(62,.88),(90,.66),(118,.62),(150,.52))]
@@ -199,8 +201,9 @@ class Leaves:
     """vine leaves carried by the wind along +x, so that you can see it blow"""
     def __init__(s,n=70,box=((-3,3),(-.6,2.4),(.05,2.9)),seed=0):
         r=np.random.default_rng(seed); s.n=n; s.box=box; s.r=r.random((n,8)); T=[(0,i,i%11+1) for i in range(1,12)]; s.b=fx.Bits('leaves',[([tuple(q) for q in LEAF],T,[0]*11)],[0]*n,r.uniform(.035,.06,n),('leafy',)); 
-    def at(s,t,wind=10.,on=1.):
-        (a,b),(c,d),(e,f)=s.box; r=s.r; sp=wind*(.55+.4*r[:,3]); x=a+np.mod(r[:,0]*(b-a)+sp*t,b-a); y=c+r[:,1]*(d-c)+.12*np.sin(t*5+r[:,4]*6.3); z=e+r[:,2]*(f-e)+.16*np.sin(t*6*(.6+r[:,5])+r[:,6]*6.3); w=9+9*r[:,5]; A=t*w+r[:,6]*6.3; B_=t*w*.6+r[:,7]*6.3; Q=np.c_[np.cos(A/2)*np.cos(B_/2),np.sin(A/2)*np.cos(B_/2),np.cos(A/2)*np.sin(B_/2),np.sin(A/2)*np.sin(B_/2)]; s.b.set(np.c_[x,y,z],Q,.06*np.c_[sp,0*sp,.96*np.cos(t*6*(.6+r[:,5])+r[:,6]*6.3)*(.6+r[:,5])],None,(r[:,4]<on).astype(float))
+    def at(s,t,wind=10.,on=1.,eye=None):
+        """eye: where the camera is, leaves closer than 1 m to it are left out, they would flash over the whole picture"""
+        (a,b),(c,d),(e,f)=s.box; r=s.r; sp=wind*(.55+.4*r[:,3]); x=a+np.mod(r[:,0]*(b-a)+sp*t,b-a); y=c+r[:,1]*(d-c)+.12*np.sin(t*5+r[:,4]*6.3); z=e+r[:,2]*(f-e)+.16*np.sin(t*6*(.6+r[:,5])+r[:,6]*6.3); w=9+9*r[:,5]; A=t*w+r[:,6]*6.3; B_=t*w*.6+r[:,7]*6.3; Q=np.c_[np.cos(A/2)*np.cos(B_/2),np.sin(A/2)*np.cos(B_/2),np.cos(A/2)*np.sin(B_/2),np.sin(A/2)*np.sin(B_/2)]; s.b.set(np.c_[x,y,z],Q,.6*np.c_[sp,0*sp,.96*np.cos(t*6*(.6+r[:,5])+r[:,6]*6.3)*(.6+r[:,5])],None,((r[:,4]<on)&(eye is None or np.linalg.norm(np.c_[x,y,z]-np.array(eye if eye else (0,0,0)),axis=1)>1.)).astype(float))
 def vine(name,seed):
     r=np.random.default_rng(seed); B=Builder(); B.tube('bark',[(0,0,-.05),(.03,.02,.35),(-.02,.0,.75),(.02,.01,1.05)],[.035,.028,.024,.018],7)
     for s in (-1,1): B.tube('bark',[(0,0,.85),(.02,s*.35,.95),(.0,s*.75,.98)],[.018,.013,.008],6)

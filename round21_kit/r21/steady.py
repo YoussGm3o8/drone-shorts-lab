@@ -1,7 +1,7 @@
 """Full size frames that hold still. Every frame is drawn at 1080x1920 with few samples, cleaned on its own, and then averaged with its neighbours along the exact motion the renderer knows.
 A neighbour only counts where it shows the same spot: the way there and back must meet, the distance must match, the colour must be close, and it may not leave the colours found right around the pixel.
 draw(F,i,path) is used by the render, mix(F,i,lo,hi) by the finish."""
-import os,sys,glob,ctypes as C,numpy as np,cv2
+import os,sys,glob,math,ctypes as C,numpy as np,cv2
 P=C.c_void_p; _L=None
 def _oidn():
     global _L,_D
@@ -40,7 +40,7 @@ def _col(F,i):
     if i not in _C: q=chans(F.path(i)); o=np.dstack([q['Combined.'+k] for k in 'RGB']) if 'Combined.R' in q else q['Combined'][...,:3]; _C[i]=(o/(o+.35),q['Depth.Z'])
     return _C[i]
 def _vec(F,i):
-    if i not in _V: q=chans(F.path(i)[:-4]+'_v.exr'); _V[i]=(q['Depth.Z'],{-1:(q['Vector.X'],-q['Vector.Y']),1:(-q['Vector.Z'],q['Vector.W'])})
+    if i not in _V: q=chans(F.path(i)[:-4]+'_v.exr'); far=lambda k:np.clip(np.nan_to_num(q['Vector.'+k],nan=4e3),-4e3,4e3); _V[i]=(q['Depth.Z'],{-1:(far('X'),-far('Y')),1:(-far('Z'),far('W'))}) # a thing right at the lens can move further than the file can hold (inf)
     return _V[i]
 def calmzone(v):
     """1 where nothing fast is near. The soft edge a fast thing leaves in the picture belongs to this frame alone, so nothing is averaged there"""
@@ -77,3 +77,21 @@ def check(F,t,n=8):
         if not os.path.exists(p): F.draw(q,r); [os.replace(r[:-4]+e,p[:-4]+e) for e in ('.npy','_v.exr','.exr') if os.path.exists(r[:-4]+e)]
     d=F.ov.draw; F.ov.draw=lambda im,t:None; A=[post.frame(F,q) for q in range(a,a+n)]; F.ov.draw=d; m=A[2:-2] if n>=8 else A; s=shake(m); f=os.path.join(F.out,f'flicker_{t:05.2f}.png'); y,x0=[int(v)*120 for v in np.unravel_index(np.nanargmax(s),s.shape)]; y=min(max(0,y-180),1920-480); x0=min(max(0,x0-180),1080-480); cv2.imwrite(f,np.hstack([q[y:y+480,x0:x0+480] for q in m[:4]])[...,::-1])
     print(f'shake {np.nanmedian(s):.2f} for most of the picture, {np.nanpercentile(s,90):.2f} in the worst tenth. {f} shows the worst spot in 4 frames in a row. Up to .3 is steady, from .45 on it flickers (first number)',flush=True)
+def jumps(F,names=()):
+    """how much each thing jerks back and forth on the picture from frame to frame, in pixels at 1080 wide. No drawing, seconds a shot. Catches a rattle that is written into a scene, which no renderer can make smooth. First number: up to 3 is fine"""
+    import bpy; from bpy_extras.object_utils import world_to_camera_view as W; from .film import NOW
+    for x in F.shots:
+        if names and x.name not in names: continue
+        P={}; F.open(x.scene,.25); sc=bpy.context.scene; a=F.span(x.name)[0]
+        for j in range(x.n):
+            NOW.shot=x; NOW.k=.25; NOW.T=(a+j)/F.fps; NOW.main=True; NOW.t=j/F.fps; NOW.sprites=[]; NOW.late=[]; x.f(F.S,j/F.fps); [q() for q in NOW.late]; bpy.context.view_layer.update()
+            for o in F.obs:
+                if o.type not in ('MESH','EMPTY') or o.hide_render: continue
+                q=W(sc,sc.camera,o.matrix_world.translation)
+                if q.z>0 and -.1<q.x<1.1 and -.1<q.y<1.1: P.setdefault(o.name,{})[j]=(q.x*1080,q.y*1920)
+        R=[]
+        for n,d in P.items():
+            c={j:(d[j+1][0]-2*d[j][0]+d[j-1][0],d[j+1][1]-2*d[j][1]+d[j-1][1]) for j in d if j-1 in d and j+1 in d}
+            r=[(min(math.hypot(*c[j]),math.hypot(*c[j+1])) if c[j][0]*c[j+1][0]+c[j][1]*c[j+1][1]<0 else 0.,j) for j in c if j+1 in c]     # speeding up and slowing down in turn = a rattle, a quick hand is not
+            if len(r)>5: v=sorted(q for q,_ in r); R.append((v[int(len(v)*.9)],max(r),n))
+        R.sort(reverse=True); print(f'{x.name:8}'+'   '.join(f'{n} {p:.0f} (once {m[0]:.0f}, {m[1]/F.fps:.1f} s)' for p,m,n in R[:5]),flush=True)

@@ -164,6 +164,7 @@ class Film:
         elif a[0]=='worker': s.work(int(a[1]),int(a[2]),[i for x in a[3:] for i in s.frames(x)] if a[3:] else None)
         elif a[0]=='make': s.make([x for x in a[1:] if x[0]!='-'],'--keep' in a)
         elif a[0]=='flicker': steady.check(s,float(a[1]),int(a[2]) if len(a)>2 else 8)
+        elif a[0]=='jumps': steady.jumps(s,a[1:])
         elif a[0]=='render': s.render(int(a[1]) if len(a)>1 and a[1].isdigit() else 1,[x for x in a[1:] if not x.isdigit()])
 # ---- small helpers for shots
 cl=lambda x,a=0.,b=1.: a if x<a else b if x>b else x

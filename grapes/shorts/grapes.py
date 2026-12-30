@@ -46,9 +46,9 @@ SIDE=(V((-.23,.15,.20)),V((.23,.15,.20)))
 @F.shot(34/30,'lawn')
 def ask(S,t):
     """56 grapes, the first second of the climb that fails later. Cut before it shows"""
-    p,q,a=F56(171.28+.85*t); S.d.g.rest(56); j=V((.0024*math.sin(t*41),.0020*math.sin(t*53+1),.0020*math.sin(t*67+2)))*ease(t,.0,.3); S.d.pose(p+j,q,[x/1.7 for x in a])
+    p,q,a=F56(171.28+.85*t); S.d.g.rest(56); j=V((.012*math.sin(t*6.5),0,.006*math.sin(t*5+1)))*ease(t,.0,.35); S.d.pose(p+j,q,[x/1.7 for x in a])
     u=ease(t,.05,.5); S.b.pose(**HB,lean=lerp(27,2,u),look=V((.02,-.30,.20)).lerp(p+V((0,-.05,.10)),u),tilt=5*math.sin(t*4)*u,hands=[h.lerp(V((math.copysign(.27,h.x),.27,.38)),u) for h in SIDE])
-    v=ease(t,.0,1.1); cam(V((.20,-.86,.40)).lerp(V((.24,-.68,.17)),v),V((.0,.06,.300)).lerp(V((.03,.0,.285)),v),lerp(49,47,v),focus=V((0,-.02,.13)).lerp(p+V((0,-.05,.05)),v),fstop=6.3,t=t+1.9,held=.35+.6*u)
+    v=ease(t,.0,1.1); cam(V((.20,-.86,.40)).lerp(V((.24,-.68,.17)),v),V((.0,.06,.300)).lerp(V((.03,.0,.285)),v),lerp(49,47,v),focus=V((0,-.02,.13)).lerp(p+V((0,-.05,.05)),v),fstop=6.3,t=t+1.9,held=.35+.15*u)
 H0=.2                          # the shot comes in when the first paw is on its way
 @F.shot(51/30,'lawn')
 def hook(S,t):
@@ -66,11 +66,11 @@ def pair(t):
     a=ON35+(t-WT)*WS; b=ON47+(t-WT)*WS; return W35(a),W47(b)
 @F.shot(3.9,'wind',spp=5)
 def gust(S,t):
-    (p,q,a),(P,Q,A)=pair(t); g=ease(t,WT-.35,WT+.1); S.e.g.rest(35); S.d.g.rest(47); S.e.pose(p+V((-.40,0,-.45)),q,a); S.d.pose(P+V((.17,0,-.45)),Q,A); S.l.at(t+3,10*1.0,g); S.b.pose((-.02,.35,0),lerp(-90,-150,ease(t,WT,WT+.4)),lean=16*g,look=V((-.6,-1.,.7)) if t<1.6 else P+V((.26,0,-.3)),tilt=4*g*math.sin(t*9),hands=((-.10,.20,.52) if g>.5 else None,None))
+    (p,q,a),(P,Q,A)=pair(t); g=ease(t,WT-.35,WT+.1); S.e.g.rest(35); S.d.g.rest(47); S.e.pose(p+V((-.40,0,-.45)),q,a); S.d.pose(P+V((.17,0,-.45)),Q,A); S.l.at(t+3,10*1.0,g); S.b.pose((-.02,.35,0),lerp(-90,-150,ease(t,WT,WT+.4)),lean=16*g,look=V((-.6,-1.,.7)).lerp(P+V((.26,0,-.3)),ease(t,1.45,1.85)),tilt=4*g*math.sin(t*9),hands=((-.10,.20,.52),None),reach=ease(t,WT-.25,WT+.05))
     cam((.0,-2.05,.70),(.0,.0,1.13),52,focus=(0,0,1.5),fstop=11,t=t,held=.7+.5*g)
 @F.shot(2.2,'wind',spp=5)
 def gone(S,t):
-    p,q,a=W35(ON35+6+t); P,Q,A=W47(ON47+3.6+3.0*t); S.e.g.rest(35); S.d.g.rest(47); S.e.pose(p+V((.05,-.42,-.92)),q,a); S.d.pose(P+V((.26,.10,0)),Q,A); S.l.at(t+9,10.,1.); u=ease(t,.5,.8); S.b.pose((-.30,.10,0),4,look=P,lean=-7,tilt=5*math.sin(t*3),hands=((-.21,-.14+.05*math.sin(t*12)*u,.58),(-.12,.24,.19)),palm=((1,0,.3),None)); cam((-1.75,-.16,.66),(3.,.06,1.30),54,focus=(1,.1,1.),fstop=11,t=t,held=.6)
+    p,q,a=W35(ON35+6+t); P,Q,A=W47(ON47+3.6+3.0*t); S.e.g.rest(35); S.d.g.rest(47); S.e.pose(p+V((.05,-.42,-.92)),q,a); S.d.pose(P+V((.26,.10,0)),Q,A); S.l.at(t+9,10.,1.,eye=(-1.75,-.16,.66)); u=ease(t,.5,.8); S.b.pose((-.30,.10,0),4,look=P,lean=-7,tilt=5*math.sin(t*3),hands=((-.21,-.14+.05*math.sin(t*12)*u,.58),(-.12,.24,.19)),palm=((1,0,.3),None)); cam((-1.75,-.16,.66),(3.,.06,1.30),54,focus=(1,.1,1.),fstop=11,t=t,held=.6)
 AT=[.12+.235*i for i in range(8)]
 @F.shot(2.1,'lawn')
 def add(S,t):
@@ -93,7 +93,7 @@ def fly56(S,t):
     cam((.36,-1.30,.24),(.0,.02,.40),40,focus=(0,0,.35),fstop=9,t=t,held=.5,hits=[((181.45-T56)/R56,.35)])
 @F.shot(2.0,'lawn')
 def motors(S,t):
-    p,q,a=F56(175.+.8*t); S.d.g.rest(56); j=V((.0011*math.sin(t*71),.0011*math.sin(t*83+1),.0009*math.sin(t*97+2))); S.d.pose(p+j,q,[x/22 for x in a]); S.b.pose((-.20,.50,0),-90,look=p,lean=4,tilt=-6); c=p+V((.035,-.05,.012)); cam(p+V((.23-.03*t,-.300,-.030)),c,38,focus=p+V((.0757,-.0757,.01)),fstop=4.,t=t,held=.4)
+    p,q,a=F56(175.+.8*t); S.d.g.rest(56); j=V((.004*math.sin(t*5),0,.003*math.sin(t*4+1))); S.d.pose(p+j,q,[k*60*math.pi*t for k in (1,1,-1,-1)]); S.b.pose((-.20,.50,0),-90,look=p,lean=4,tilt=-6); c=p+V((.035,-.05,.012)); cam(p+V((.23-.03*t,-.300,-.030)),c,38,focus=p+j+V((.0757,-.0757,.01)),fstop=4.,t=t,held=.14)          # propellers: half a turn while the shutter is open, so every frame shows the same disc
 PO=.95; LA=1.42
 @F.shot(1.9,'lawn')
 def me(S,t):
@@ -149,5 +149,5 @@ def tags(im,t):
 _d=F.ov.draw
 def draw(im,t): tags(im,t); _d(im,t); bar(im,t)
 F.ov.draw=draw
-import os,sys; sys.path.insert(0,os.environ.get('SOUND_KIT','sound')); import kit,grape_song; kit.attach(F,grape_song)
+import os,sys; sys.path.insert(0,os.environ.get('SOUND_KIT','/mnt/project-files/shorts/sound_kit')); import kit,grape_song; kit.attach(F,grape_song)
 if __name__=='__main__': F.main()
