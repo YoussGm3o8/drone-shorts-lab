@@ -25,6 +25,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [round22](round22) | Multicopters: a battery with no strap, a race against a train in a tunnel, 100 tennis balls against one drone, 45 drones where the top one gets switched off |
 | [round24](round24) | ArduMorph and dev conference topics: a plane dropped from 35 km, a drone sawn in half in flight, 16 drones lifting a car, a cake delivery, a drone with a bent arm |
 | [grapes](grapes) | How many grapes can a drone lift? A 249 g quad with a bowl on top, 35 to 56 grapes, with and without wind |
+| [car](car) | Can a drone hover in a moving car? The same 249 g quad at a steady 50 km/h with GPS off and on, and what happens when the car brakes or pulls away |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
