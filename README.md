@@ -29,6 +29,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [chip](chip) | A chipped propeller turns the video to jelly: 4 mm and 10 mm cut off one tip of the same 249 g quad, how hard it pulls, and what the camera sees |
 | [lightshow](lightshow) | How many drones does one dead drone take down? 45 drones in a pyramid like in a light show, the top one switched off, flown with three different gaps |
 | [flipprop](flipprop) | One propeller mounted upside down on a 249 g quad: it still pushes up, just 44% as hard. It flies, turns right, and drops when it turns left |
+| [lean](lean) | How far must a drone lean to beat a train? The same drone and the same 30 m head start at 10 to 90 degrees, and why tipping all the way doesn't work |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
