@@ -30,6 +30,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [lightshow](lightshow) | How many drones does one dead drone take down? 45 drones in a pyramid like in a light show, the top one switched off, flown with three different gaps |
 | [flipprop](flipprop) | One propeller mounted upside down on a 249 g quad: it still pushes up, just 44% as hard. It flies, turns right, and drops when it turns left |
 | [lean](lean) | How far must a drone lean to beat a train? The same drone and the same 30 m head start at 10 to 90 degrees, and why tipping all the way doesn't work |
+| [battery](battery) | Double the battery, does a drone fly twice as long? The same 248 g quad hovering with 1 to 5 batteries until it comes down |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 

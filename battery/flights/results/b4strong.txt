@@ -1,0 +1,1 @@
+packs 4 {'P0': 9.045, 'Ph': 67.195, 'Vr': 7.358, 'TM': 0.62}: 65.36 min in the air, end: sank, charge left 4.1 %, top height 1.50 m

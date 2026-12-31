@@ -1,0 +1,1 @@
+packs 2 {'P0': 9.045, 'Ph': 67.195, 'Vr': 7.358}: 47.60 min in the air, end: empty, charge left 1.0 %, top height 1.50 m
