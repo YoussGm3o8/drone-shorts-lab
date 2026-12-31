@@ -1,0 +1,32 @@
+[JSON:127.0.0.1    2.13] RC7: SaveWaypoint LOW
+[JSON:127.0.0.1    3.83] EKF3 IMU0 initialised
+[JSON:127.0.0.1    3.83] EKF3 IMU1 initialised
+[JSON:127.0.0.1    3.83] AHRS: EKF3 active
+[JSON:127.0.0.1    5.23] EKF3 IMU0 tilt alignment complete
+[JSON:127.0.0.1    5.23] EKF3 IMU1 tilt alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU0 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU1 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    9.23] GPS 1: probing for u-blox at 230400 baud
+[JSON:127.0.0.1    9.23] GPS 1: detected u-blox
+[JSON:127.0.0.1   19.63] EKF3 IMU0 origin set
+[JSON:127.0.0.1   19.63] EKF3 IMU1 origin set
+[JSON:127.0.0.1   19.73] Field Elevation Set: 584m
+[JSON:127.0.0.1   41.43] EKF3 IMU0 is using GPS
+[JSON:127.0.0.1   41.43] EKF3 IMU1 is using GPS
+[JSON:127.0.0.1   42.13] Warning: Arming Checks Disabled
+[JSON:127.0.0.1   42.13] Arming motors
+mark takeoff 43.13
+mark hover 52.13
+mark right 55.53
+mark middle 59.73
+mark left 63.93
+[JSON:127.0.0.1   65.13] Potential Thrust Loss (3)
+mark sticks middle 69.13
+mark end 73.33
+== low nnun showlow kt 0.44
+takeoff         9.0s h 1.39max 1.28end  speed 0 km/h tilt max 13 end 0 yaw 1 rps [167 167 199 132] thrust g [77 77 48 48] pwm [1691 1691 1840 1534] vz 0.01
+hover           3.4s h 1.29max 1.29end  speed 0 km/h tilt max 0 end 0 yaw -0 rps [167 167 199 132] thrust g [77 77 48 48] pwm [1692 1692 1841 1534] vz 0.0
+right           4.2s h 1.43max 1.31end  speed 2 km/h tilt max 11 end 5 yaw 427 rps [212 212  34  27] thrust g [124 124   1   2] pwm [1898 1899 1145 1104] vz -0.03
+middle          4.2s h 1.30max 1.27end  speed 1 km/h tilt max 7 end 3 yaw 92 rps [166 166 199 132] thrust g [76 76 48 48] pwm [1690 1690 1839 1534] vz 0.04
+left            5.2s h 1.29max -0.00end  speed 0 km/h tilt max 4 end 0 yaw -93 rps [131 118 223 137] thrust g [53 43 67 58] pwm [1530 1474 1950 1556] vz 0.0
+sticks middle   4.2s h 0.00max 0.00end  speed 0 km/h tilt max 2 end 2 yaw -19 rps [133 125 223 129] thrust g [54 48 67 51] pwm [1539 1503 1950 1520] vz 0.0

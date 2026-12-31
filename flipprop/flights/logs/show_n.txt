@@ -1,0 +1,33 @@
+[JSON:127.0.0.1    2.13] RC7: SaveWaypoint LOW
+[JSON:127.0.0.1    3.83] EKF3 IMU0 initialised
+[JSON:127.0.0.1    3.83] EKF3 IMU1 initialised
+[JSON:127.0.0.1    3.83] AHRS: EKF3 active
+[JSON:127.0.0.1    5.23] EKF3 IMU0 tilt alignment complete
+[JSON:127.0.0.1    5.23] EKF3 IMU1 tilt alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU0 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU1 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    9.23] GPS 1: probing for u-blox at 230400 baud
+[JSON:127.0.0.1    9.23] GPS 1: detected u-blox
+[JSON:127.0.0.1   19.63] EKF3 IMU0 origin set
+[JSON:127.0.0.1   19.63] EKF3 IMU1 origin set
+[JSON:127.0.0.1   19.73] Field Elevation Set: 584m
+[JSON:127.0.0.1   41.43] EKF3 IMU0 is using GPS
+[JSON:127.0.0.1   41.43] EKF3 IMU1 is using GPS
+[JSON:127.0.0.1   42.23] Warning: Arming Checks Disabled
+[JSON:127.0.0.1   42.23] Arming motors
+mark takeoff 43.13
+[JSON:127.0.0.1   48.43] EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[JSON:127.0.0.1   48.43] EKF3 IMU1 MAG0 in-flight yaw alignment complete
+mark hover 52.13
+mark right 55.63
+mark middle 59.83
+mark left 64.03
+mark sticks middle 69.23
+mark end 73.43
+== show_n nnnn show kt 0.44
+takeoff         9.0s h 2.56max 2.45end  speed 0 km/h tilt max 0 end 0 yaw -0 rps [150 150 150 150] thrust g [62 62 62 62] pwm [1617 1617 1617 1617] vz 0.02
+hover           3.5s h 2.49max 2.48end  speed 0 km/h tilt max 0 end 0 yaw -0 rps [150 150 150 150] thrust g [62 62 62 62] pwm [1617 1617 1617 1617] vz 0.01
+right           4.2s h 2.54max 2.50end  speed 0 km/h tilt max 1 end 0 yaw 427 rps [211 211  27  27] thrust g [123 123   2   2] pwm [1894 1894 1133 1100] vz -0.02
+middle          4.2s h 2.50max 2.49end  speed 0 km/h tilt max 1 end 0 yaw 91 rps [150 150 150 150] thrust g [62 62 62 62] pwm [1616 1616 1617 1617] vz 0.0
+left            5.2s h 2.54max 2.49end  speed 0 km/h tilt max 0 end 0 yaw -539 rps [ 27  27 211 211] thrust g [  2   2 123 123] pwm [1100 1133 1894 1894] vz 0.0
+sticks middle   4.2s h 2.50max 2.49end  speed 0 km/h tilt max 0 end 0 yaw -91 rps [150 150 150 150] thrust g [62 62 62 62] pwm [1617 1617 1617 1617] vz 0.01

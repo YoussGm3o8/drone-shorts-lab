@@ -1,0 +1,29 @@
+[JSON:127.0.0.1    2.13] RC7: SaveWaypoint LOW
+[JSON:127.0.0.1    3.83] EKF3 IMU0 initialised
+[JSON:127.0.0.1    3.83] EKF3 IMU1 initialised
+[JSON:127.0.0.1    3.83] AHRS: EKF3 active
+[JSON:127.0.0.1    5.23] EKF3 IMU0 tilt alignment complete
+[JSON:127.0.0.1    5.23] EKF3 IMU1 tilt alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU0 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU1 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    9.23] GPS 1: probing for u-blox at 230400 baud
+[JSON:127.0.0.1    9.23] GPS 1: detected u-blox
+[JSON:127.0.0.1   19.63] EKF3 IMU0 origin set
+[JSON:127.0.0.1   19.63] EKF3 IMU1 origin set
+[JSON:127.0.0.1   19.73] Field Elevation Set: 584m
+[JSON:127.0.0.1   41.43] EKF3 IMU0 is using GPS
+[JSON:127.0.0.1   41.43] EKF3 IMU1 is using GPS
+[JSON:127.0.0.1   42.13] Warning: Arming Checks Disabled
+[JSON:127.0.0.1   42.13] Arming motors
+mark takeoff 43.03
+[JSON:127.0.0.1   48.23] EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[JSON:127.0.0.1   48.23] EKF3 IMU1 MAG0 in-flight yaw alignment complete
+mark hover 52.03
+mark left 55.43
+mark sticks middle 60.63
+mark end 64.93
+== y1400 nnun y1400 kt 0.44
+takeoff         9.0s h 2.58max 2.44end  speed 0 km/h tilt max 13 end 1 yaw -0 rps [167 167 200 132] thrust g [77 77 48 48] pwm [1691 1691 1841 1535] vz 0.03
+hover           3.4s h 2.49max 2.48end  speed 0 km/h tilt max 1 end 0 yaw -1 rps [167 167 200 132] thrust g [77 77 48 48] pwm [1692 1692 1841 1534] vz 0.01
+left            5.2s h 2.50max 2.50end  speed 0 km/h tilt max 3 end 0 yaw -170 rps [156 156 218 144] thrust g [67 67 57 57] pwm [1645 1645 1926 1589] vz 0.0
+sticks middle   4.2s h 2.53max 2.50end  speed 0 km/h tilt max 3 end 0 yaw -7 rps [167 167 200 132] thrust g [77 77 48 48] pwm [1692 1692 1841 1534] vz -0.0

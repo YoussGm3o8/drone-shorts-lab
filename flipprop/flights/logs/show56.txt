@@ -1,0 +1,34 @@
+[JSON:127.0.0.1    2.13] RC7: SaveWaypoint LOW
+[JSON:127.0.0.1    3.83] EKF3 IMU0 initialised
+[JSON:127.0.0.1    3.83] EKF3 IMU1 initialised
+[JSON:127.0.0.1    3.83] AHRS: EKF3 active
+[JSON:127.0.0.1    5.23] EKF3 IMU0 tilt alignment complete
+[JSON:127.0.0.1    5.23] EKF3 IMU1 tilt alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU0 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU1 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    9.23] GPS 1: probing for u-blox at 230400 baud
+[JSON:127.0.0.1    9.23] GPS 1: detected u-blox
+[JSON:127.0.0.1   19.63] EKF3 IMU0 origin set
+[JSON:127.0.0.1   19.63] EKF3 IMU1 origin set
+[JSON:127.0.0.1   19.73] Field Elevation Set: 584m
+[JSON:127.0.0.1   41.43] EKF3 IMU0 is using GPS
+[JSON:127.0.0.1   41.43] EKF3 IMU1 is using GPS
+[JSON:127.0.0.1   42.13] Warning: Arming Checks Disabled
+[JSON:127.0.0.1   42.13] Arming motors
+mark takeoff 43.03
+[JSON:127.0.0.1   48.33] EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[JSON:127.0.0.1   48.33] EKF3 IMU1 MAG0 in-flight yaw alignment complete
+mark hover 52.03
+mark right 55.43
+mark middle 59.63
+mark left 63.83
+[JSON:127.0.0.1   65.23] Potential Thrust Loss (3)
+mark sticks middle 69.03
+mark end 73.23
+== show56 nnun show kt 0.56
+takeoff         9.0s h 2.57max 2.44end  speed 0 km/h tilt max 8 end 1 yaw -1 rps [167 167 176 132] thrust g [77 77 48 48] pwm [1691 1691 1733 1534] vz 0.03
+hover           3.4s h 2.49max 2.48end  speed 0 km/h tilt max 0 end 0 yaw -0 rps [167 167 176 132] thrust g [77 77 48 48] pwm [1692 1692 1734 1534] vz 0.01
+right           4.2s h 2.60max 2.50end  speed 1 km/h tilt max 7 end 3 yaw 430 rps [212 212  33  27] thrust g [123 124   2   2] pwm [1897 1897 1149 1100] vz -0.03
+middle          4.2s h 2.50max 2.48end  speed 1 km/h tilt max 4 end 1 yaw 91 rps [166 166 176 132] thrust g [76 76 48 48] pwm [1690 1690 1732 1534] vz 0.03
+left            5.2s h 2.49max 0.00end  speed 0 km/h tilt max 5 end 1 yaw -394 rps [ 99  99 223 173] thrust g [30 30 86 92] pwm [1392 1393 1950 1721] vz 0.0
+sticks middle   4.2s h 2.35max 2.24end  speed 1 km/h tilt max 4 end 2 yaw -80 rps [164 164 173 129] thrust g [74 74 46 46] pwm [1680 1680 1721 1524] vz 0.21

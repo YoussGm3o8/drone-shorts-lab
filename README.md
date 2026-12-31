@@ -28,6 +28,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [car](car) | Can a drone hover in a moving car? The same 249 g quad at a steady 50 km/h with GPS off and on, and what happens when the car brakes or pulls away |
 | [chip](chip) | A chipped propeller turns the video to jelly: 4 mm and 10 mm cut off one tip of the same 249 g quad, how hard it pulls, and what the camera sees |
 | [lightshow](lightshow) | How many drones does one dead drone take down? 45 drones in a pyramid like in a light show, the top one switched off, flown with three different gaps |
+| [flipprop](flipprop) | One propeller mounted upside down on a 249 g quad: it still pushes up, just 44% as hard. It flies, turns right, and drops when it turns left |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
