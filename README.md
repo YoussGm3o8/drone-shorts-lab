@@ -31,6 +31,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [flipprop](flipprop) | One propeller mounted upside down on a 249 g quad: it still pushes up, just 44% as hard. It flies, turns right, and drops when it turns left |
 | [lean](lean) | How far must a drone lean to beat a train? The same drone and the same 30 m head start at 10 to 90 degrees, and why tipping all the way doesn't work |
 | [battery](battery) | Double the battery, does a drone fly twice as long? The same 248 g quad hovering with 1 to 5 batteries until it comes down |
+| [restart](restart) | A drone's motors are switched off 100 m up and back on, later and later: how late can it still save itself? ArduCopter's own spool up decides most of it |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
