@@ -1,0 +1,26 @@
+number set in the hover
+   2  stays up 0/20  tips over after 0.76 to 0.94 s  biggest lean 69.2 to 70.0
+   5  stays up 0/20  tips over after 0.59 to 0.82 s  biggest lean 68.1 to 69.9
+   8  stays up 0/20  tips over after 0.69 to 1.92 s  biggest lean 68.5 to 70.0
+  10  stays up 0/20  tips over after 0.98 to 11.56 s  biggest lean 69.1 to 70.0
+  11  stays up 1/20  tips over after 1.71 to 13.35 s  biggest lean 55.5 to 70.0
+  12  stays up 19/20  tips over after 14.92 to 14.92 s  biggest lean 18.1 to 69.7
+  13  stays up 20/20  biggest lean 1.3 to 2.0
+  14  stays up 20/20  biggest lean 1.0 to 1.7
+  15  stays up 20/20  biggest lean 1.0 to 1.5
+  20  stays up 20/20  biggest lean 0.8 to 1.2
+  30  stays up 20/20  biggest lean 0.6 to 0.9
+ 400  stays up 20/20  biggest lean 0.4 to 0.6
+number set before take-off
+   2  stays up 0/6  tips over after 3.45 to 4.04 s  biggest lean 69.3 to 69.9
+   5  stays up 0/6  tips over after 3.23 to 3.41 s  biggest lean 68.6 to 69.9
+   8  stays up 0/6  tips over after 3.08 to 3.98 s  biggest lean 69.0 to 69.9
+  10  stays up 0/6  tips over after 3.56 to 7.27 s  biggest lean 69.4 to 69.9
+  11  stays up 0/6  tips over after 6.26 to 18.90 s  biggest lean 64.1 to 69.9
+  12  stays up 6/6  biggest lean 20.7 to 37.7
+  13  stays up 6/6  biggest lean 1.6 to 2.6
+  14  stays up 6/6  biggest lean 1.3 to 2.4
+  15  stays up 6/6  biggest lean 1.1 to 2.6
+  20  stays up 6/6  biggest lean 0.9 to 2.1
+  30  stays up 6/6  biggest lean 0.6 to 1.6
+ 400  stays up 6/6  biggest lean 0.5 to 1.2

@@ -1,0 +1,140 @@
+diff --git a/ArduCopter/Attitude.cpp b/ArduCopter/Attitude.cpp
+index bc6392d..8b72adc 100644
+--- a/ArduCopter/Attitude.cpp
++++ b/ArduCopter/Attitude.cpp
+@@ -4,13 +4,37 @@
+  *  Attitude Rate controllers and timing
+  ****************************************************************/
+ 
++// drone-shorts-lab "fps": the whole control side of the main loop (flight mode, angle and rate controllers, motor output)
++// only runs N times a second. Sensors and the EKF keep running at the normal loop rate.
++// N comes from RC channel 8: pwm 1000+N. Below 1002 means every loop, as shipped.
++extern uint32_t brain_ticks;
++uint32_t brain_ticks;
++bool brain_look;
++static float brain_dt_s;
++static void brain_schedule()
++{
++    static uint64_t next_us, last_us; static uint16_t last_n;
++    const uint64_t now = AP_HAL::micros64();
++    const uint16_t pwm = hal.rcin->read(7);
++    const uint16_t n = (pwm >= 1002 && pwm <= 1390) ? pwm - 1000 : 0;
++    if (n != last_n) { last_n = n; next_us = now; }
++    if (n == 0) { brain_look = true; brain_dt_s = AP::scheduler().get_last_loop_time_s(); last_us = now; brain_ticks++; return; }
++    brain_look = now + 50 >= next_us;
++    if (brain_look) {
++        brain_dt_s = constrain_float((now - last_us) * 1.0e-6f, 0.001f, 1.0f);
++        last_us = now; next_us += 1000000UL / n; brain_ticks++;
++    }
++}
++
+ /*
+   update rate controller when run from main thread (normal operation)
+ */
+ void Copter::run_rate_controller_main()
+ {
++    brain_schedule();
++    if (!brain_look) { return; }
+     // set attitude and position controller loop time
+-    const float last_loop_time_s = AP::scheduler().get_last_loop_time_s();
++    const float last_loop_time_s = brain_dt_s;
+     pos_control->set_dt_s(last_loop_time_s);
+     attitude_control->set_dt_s(last_loop_time_s);
+ 
+diff --git a/ArduCopter/mode.cpp b/ArduCopter/mode.cpp
+index 394c28c..9c3f976 100644
+--- a/ArduCopter/mode.cpp
++++ b/ArduCopter/mode.cpp
+@@ -494,8 +494,11 @@ bool Copter::set_mode(const uint8_t new_mode, const ModeReason reason)
+ 
+ // update_flight_mode - calls the appropriate attitude controllers based on flight mode
+ // called at 100hz or more
++extern bool brain_look;
+ void Copter::update_flight_mode()
+ {
++    if (!brain_look) { return; }
++    G_Dt = attitude_control->get_dt_s();  // the modes use this as "time since my last run"
+ #if AP_RANGEFINDER_ENABLED
+     surface_tracking.invalidate_for_logging();  // invalidate surface tracking alt, flight mode will set to true if used
+ #endif
+diff --git a/ArduCopter/motors.cpp b/ArduCopter/motors.cpp
+index 67295f2..88f2d99 100644
+--- a/ArduCopter/motors.cpp
++++ b/ArduCopter/motors.cpp
+@@ -119,8 +119,10 @@ void Copter::motors_output(bool full_push)
+ }
+ 
+ // motors_output from main thread at main loop rate
++extern bool brain_look;
+ void Copter::motors_output_main()
+ {
++    if (!brain_look) { return; }
+     if (!using_rate_thread) {
+         motors_output();
+     }
+diff --git a/libraries/AC_AttitudeControl/AC_PosControl.cpp b/libraries/AC_AttitudeControl/AC_PosControl.cpp
+index 03b1a99..edc5d8a 100644
+--- a/libraries/AC_AttitudeControl/AC_PosControl.cpp
++++ b/libraries/AC_AttitudeControl/AC_PosControl.cpp
+@@ -5,6 +5,7 @@
+ #include <AP_Motors/AP_Motors.h>    // motors library
+ #include <AP_Vehicle/AP_Vehicle_Type.h>
+ #include <AP_Scheduler/AP_Scheduler.h>
++extern uint32_t brain_ticks;  // drone-shorts-lab "fps"
+ 
+ extern const AP_HAL::HAL& hal;
+ 
+@@ -582,7 +583,7 @@ void AC_PosControl::NE_init_controller()
+     NE_init_ekf_reset();
+ 
+     // initialise z_controller time out
+-    _last_update_ne_ticks = AP::scheduler().ticks32();
++    _last_update_ne_ticks = brain_ticks;
+ }
+ 
+ // Sets the desired NE-plane acceleration in m/s² using jerk-limited shaping.
+@@ -688,7 +689,7 @@ void AC_PosControl::NE_stop_vel_stabilisation()
+ // Returns true if the NE position controller has run in the last 5 control loop cycles.
+ bool AC_PosControl::NE_is_active() const
+ {
+-    const uint32_t dt_ticks = AP::scheduler().ticks32() - _last_update_ne_ticks;
++    const uint32_t dt_ticks = brain_ticks - _last_update_ne_ticks;
+     return dt_ticks <= 1;
+ }
+ 
+@@ -707,7 +708,7 @@ void AC_PosControl::NE_update_controller()
+             INTERNAL_ERROR(AP_InternalError::error_t::flow_of_control);
+         }
+     }
+-    _last_update_ne_ticks = AP::scheduler().ticks32();
++    _last_update_ne_ticks = brain_ticks;
+ 
+     float ahrsGndSpdLimit, ahrsControlScaleXY;
+     AP::ahrs().getControlLimits(ahrsGndSpdLimit, ahrsControlScaleXY);
+@@ -918,7 +919,7 @@ void AC_PosControl::D_init_controller()
+     D_init_ekf_reset();
+ 
+     // initialise z_controller time out
+-    _last_update_d_ticks = AP::scheduler().ticks32();
++    _last_update_d_ticks = brain_ticks;
+ }
+ 
+ // Sets the desired vertical acceleration in m/s² using jerk-limited shaping.
+@@ -1061,7 +1062,7 @@ void AC_PosControl::D_update_offsets()
+ // Returns true if the U-axis controller has run in the last 5 control loop cycles.
+ bool AC_PosControl::D_is_active() const
+ {
+-    const uint32_t dt_ticks = AP::scheduler().ticks32() - _last_update_d_ticks;
++    const uint32_t dt_ticks = brain_ticks - _last_update_d_ticks;
+     return dt_ticks <= 1;
+ }
+ 
+@@ -1082,7 +1083,7 @@ void AC_PosControl::D_update_controller()
+             INTERNAL_ERROR(AP_InternalError::error_t::flow_of_control);
+         }
+     }
+-    _last_update_d_ticks = AP::scheduler().ticks32();
++    _last_update_d_ticks = brain_ticks;
+ 
+     // Update vertical offset targets and terrain estimate
+     D_update_offsets();
