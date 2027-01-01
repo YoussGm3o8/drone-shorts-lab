@@ -38,6 +38,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [boat](boat) | Where does a drone land if its home is a moving boat? One that follows a boat at 25 km/h until the battery gets low, and three ways to move its home along |
 | [fourbricks](fourbricks) | Same drone, same 2.3 kg brick, four spots: under it, on top, on a rope, strapped to one arm. 24 flights, only the brick on the arm brings it down, 6 out of 6 |
 | [soft](soft) | A drone with 0 to 100% soft arms: the same quad with arms from carbon tube to pool noodle. 33% and 67% still fly, at 100% the arms fold up and the motors push sideways into each other |
+| [jetblast](jetblast) | How close can a drone get to a jumbo jet? The same little drone tries to hold its spot behind a jet at take off power, 100 flights at each distance: 100 live at 300 m, 51 at 175 m, 1 at 50 m |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
