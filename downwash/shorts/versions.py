@@ -10,7 +10,7 @@ def one(v):
         n=post.count(f)
         if n!=nfr[p]: raise SystemExit(f'{f} has {n}, not {nfr[p]}')
     L=os.path.join(d,'l.txt'); open(L,'w').write(''.join(f"file '{f}'\n" for f in fs)); m=os.path.join(d,'silent.mp4'); N=sum(nfr[p] for p in P); assert N==600,N
-    sp.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',L,'-an','-r',str(F.fps),'-c:v','libx264','-preset','slow','-crf','22','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',m],check=True)
+    sp.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',L,'-an','-r',str(F.fps),'-c:v','libx264','-preset','slow','-crf','25','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',m],check=True)
     assert post.count(m)==N; e=dict(os.environ,OPENING=v); sp.run([sys.executable,KIT,'make',os.path.join(H,'dw_song.py'),d],check=True,env=e,stdout=open(os.path.join(d,'sound.txt'),'w'),stderr=sp.STDOUT)
     out=os.path.join(O,f'downwash_{v}.mp4'); post.join(m,os.path.join(d,'dw_song.wav'),out); print(v,post.count(out),'frames',out,flush=True)
 for v in W: one(v)
