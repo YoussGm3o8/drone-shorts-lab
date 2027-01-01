@@ -1,0 +1,42 @@
+[JSON:127.0.0.1    2.13] RC7: SaveWaypoint LOW
+[JSON:127.0.0.1    3.83] EKF3 IMU0 initialised
+[JSON:127.0.0.1    3.83] EKF3 IMU1 initialised
+[JSON:127.0.0.1    3.83] AHRS: EKF3 active
+[JSON:127.0.0.1    5.23] EKF3 IMU0 tilt alignment complete
+[JSON:127.0.0.1    5.23] EKF3 IMU1 tilt alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU0 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU1 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    9.23] GPS 1: probing for u-blox at 230400 baud
+[JSON:127.0.0.1    9.23] GPS 1: detected u-blox
+[JSON:127.0.0.1   19.63] EKF3 IMU0 origin set
+[JSON:127.0.0.1   19.63] EKF3 IMU1 origin set
+[JSON:127.0.0.1   19.73] Field Elevation Set: 584m
+[JSON:127.0.0.1   41.43] EKF3 IMU0 is using GPS
+[JSON:127.0.0.1   41.43] EKF3 IMU1 is using GPS
+param fail SYSID_MYGCS 255
+!! param SYSID_MYGCS
+[JSON:127.0.0.1   95.63] Warning: Arming Checks Disabled
+[JSON:127.0.0.1   95.63] Arming motors
+mark armed, home is saved 96.03
+  96.1 armed, home is saved   drone n    -0.1 e   0.1 up   0.1  boat    0.0  apart    0.2 m
+[JSON:127.0.0.1  101.23] EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[JSON:127.0.0.1  101.23] EKF3 IMU1 MAG0 in-flight yaw alignment complete
+mark up 102.23
+ 102.3 up                     drone n    -0.1 e   0.1 up   4.6  boat    0.0  apart    0.2 m
+mark follow 102.53
+ 102.6 follow                 drone n    -0.1 e   0.1 up   4.9  boat    0.0  apart    0.2 m
+mark boat sails 106.63
+ 106.6 boat sails             drone n    -9.1 e   5.1 up   5.1  boat    0.0  apart   10.4 m
+[JSON:127.0.0.1  156.73] Battery 1 is low 15.44V used 4000 mAh
+[JSON:127.0.0.1  156.73] Battery Failsafe
+mark it goes home by itself 156.73
+ 156.8 it goes home by itself drone n   316.6 e   5.0 up   5.1  boat  324.9  apart    9.7 m
+mark over the spot 199.53
+ 199.6 over the spot          drone n     0.8 e  -0.0 up  15.1  boat  621.7  apart  620.9 m
+mark in the sea 234.13
+ 234.2 in the sea             drone n    -0.1 e   0.1 up  -1.0  boat  862.0  apart  862.1 m
+[JSON:127.0.0.1  236.93] Disarming motors
+mark end 246.13
+ 246.2 end                    drone n    -0.6 e   0.6 up  -5.6  boat  945.7  apart  946.4 m
+landed 2 cm from where it took off, 862.1 m from the boat, wet 1.0, sank to 4.5 m, used 474 mAh
+[(9.232, 'GPS 1: probing for u-blox at 230400 baud'), (9.232, 'GPS 1: detected u-blox'), (19.632, 'EKF3 IMU0 origin set'), (19.632, 'EKF3 IMU1 origin set'), (19.732, 'Field Elevation Set: 584m'), (41.434, 'EKF3 IMU0 is using GPS'), (41.434, 'EKF3 IMU1 is using GPS'), (95.634, 'Warning: Arming Checks Disabled'), (95.634, 'Arming motors'), (101.234, 'EKF3 IMU0 MAG0 in-flight yaw alignment complete'), (101.234, 'EKF3 IMU1 MAG0 in-flight yaw alignment complete'), (156.734, 'Battery 1 is low 15.44V used 4000 mAh'), (156.734, 'Battery Failsafe'), (236.934, 'Disarming motors')]
