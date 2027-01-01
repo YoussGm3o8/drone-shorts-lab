@@ -1,0 +1,4 @@
+== same05 None
+  before        2.0s LOWER h 1.52..1.52 end 1.52 side 0.04 tilt 0 rps 150 max 150 air 0.0 hit 0.0 | UPPER h 2.01..2.02 tilt 0 rps 150 loss 0%
+  over          8.0s LOWER h 1.33..1.53 end 1.48 side 0.11 tilt 8 rps 164 max 196 air 5.7 hit 0.0 | UPPER h 1.99..2.02 tilt 16 rps 153 loss 7%
+  away          7.5s LOWER h 1.48..1.73 end 1.52 side 0.08 tilt 7 rps 153 max 190 air 5.7 hit 0.0 | UPPER h 2.01..2.04 tilt 12 rps 151 loss 6%

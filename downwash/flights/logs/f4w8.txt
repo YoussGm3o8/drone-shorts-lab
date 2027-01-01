@@ -1,0 +1,4 @@
+== f4w8 3
+  before        2.0s LOWER h 3.01..3.02 end 3.02 side 0.05 tilt 0 rps 150 max 151 air 0.0 hit 0.0 | UPPER h 6.39..6.41 tilt 0 rps 22 loss 0%
+  over         10.0s LOWER h 2.13..3.03 end 2.89 side 0.50 tilt 16 rps 182 max 223 air 7.8 hit 0.0 | UPPER h 6.32..6.43 tilt 12 rps 23 loss 17%
+  away          7.5s LOWER h 2.89..3.42 end 3.04 side 0.20 tilt 8 rps 164 max 222 air 7.9 hit 0.0 | UPPER h 6.39..6.55 tilt 16 rps 22 loss 16%

@@ -1,0 +1,4 @@
+== same2 3
+  before        2.0s LOWER h 3.01..3.02 end 3.02 side 0.05 tilt 0 rps 150 max 150 air 0.0 hit 0.0 | UPPER h 5.00..5.01 tilt 0 rps 150 loss 0%
+  over          7.0s LOWER h 2.93..3.03 end 3.01 side 0.08 tilt 4 rps 158 max 176 air 3.1 hit 0.0 | UPPER h 5.01..5.03 tilt 16 rps 151 loss 0%
+  away          7.5s LOWER h 3.01..3.10 end 3.01 side 0.10 tilt 4 rps 152 max 173 air 3.2 hit 0.0 | UPPER h 5.02..5.02 tilt 13 rps 151 loss 0%

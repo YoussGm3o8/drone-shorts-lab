@@ -1,0 +1,4 @@
+== b3 3
+  before        2.0s LOWER h 3.01..3.02 end 3.02 side 0.06 tilt 0 rps 150 max 151 air 0.0 hit 0.0 | UPPER h 6.39..6.40 tilt 0 rps 22 loss 0%
+  over         10.0s LOWER h 0.88..3.02 end 1.22 side 0.48 tilt 16 rps 186 max 223 air 9.8 hit 0.0 | UPPER h 6.33..6.45 tilt 12 rps 22 loss 12%
+  away          7.5s LOWER h 1.17..3.34 end 3.00 side 0.37 tilt 14 rps 165 max 223 air 9.6 hit 0.0 | UPPER h 6.40..6.47 tilt 15 rps 22 loss 8%

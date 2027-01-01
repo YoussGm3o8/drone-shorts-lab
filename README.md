@@ -34,6 +34,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [restart](restart) | A drone's motors are switched off 100 m up and back on, later and later: how late can it still save itself? ArduCopter's own spool up decides most of it |
 | [grab](grab) | A bear grabs a hovering drone and tips it: why does it fight back harder and harder? 1.8 times harder after 2 seconds at the same angle, then almost 2 m the other way when it lets go |
 | [evolve](evolve) | 100 random drones, keep the best 10, copy them with small mistakes, 30 times over: what comes out, and why it still loses to a normal quad |
+| [downwash](downwash) | What happens when a drone flies right over another drone? The same little drone under one its own size, then 6, 25 and 370 times heavier, with the air from the top one added to the simulator |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
