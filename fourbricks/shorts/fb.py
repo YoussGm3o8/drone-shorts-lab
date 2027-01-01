@@ -61,7 +61,7 @@ def oB(S,t):
     view((1.75+1.5*u,.20-.3*u,1.42+.30*u),(0.,.60-.30*u,1.34+.14*u),42+2*u,t,.16,focus=TOP[3]+V((.1,0,.05)),fstop=5.6+3*u,hits=((t1,.10),))
 @F.shot(2*BAR,'show')
 def oC(S,t):
-    common(S,t); rest(S,0,1,2,3); p=V((3.4,.10,0)); k=ease(t,.0,.25); host(S,t,pos=p,yaw=2,hands=[p+V((.26,-.14,.60)),p+V((.30+.22*k,.20,.62+.10*k+.02*math.sin(t*9.4)))],look=V((6.,.0,1.2)),lean=6,nod=3*math.sin(2*math.pi*t/BT/2),blink=float(1.55<t<1.65)); u=t/2.67; view((5.85-.25*u,-.10+.1*u,1.20),(3.0,.02,1.16),46,t,.18,focus=p+V((.2,0,.9)),fstop=5.6)
+    common(S,t); rest(S,0,1,2,3); p=V((3.0,-.50,0)); k=ease(t,.0,.25); host(S,t,pos=p,yaw=2,hands=[p+V((.26,-.14,.60)),p+V((.30+.22*k,.20,.62+.10*k+.02*math.sin(t*9.4)))],look=V((6.,.0,1.2)),lean=6,nod=3*math.sin(2*math.pi*t/BT/2),blink=float(1.55<t<1.65)); u=t/2.67; view((6.3-.25*u,-.05+.1*u,2.1),(1.0,.02,1.72),48,t,.14,focus=(1.2,0,1.3),fstop=11)
 @F.shot(2*BAR,'show')
 def oD(S,t):
     T=46.18+.16*ease(t,0,2.67); common(S,t); rest(S,0,1,2); p,q=fly(S,3,T,a=spun(T)); host(S,0); u=t/2.67; a=lerp(-30,-2,u)*D; r=1.8; view(p+V((r*math.cos(a),r*math.sin(a),.34)),p+V((0,0,.34)),43,t,.10,focus=p,fstop=7)
