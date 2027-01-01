@@ -32,6 +32,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [lean](lean) | How far must a drone lean to beat a train? The same drone and the same 30 m head start at 10 to 90 degrees, and why tipping all the way doesn't work |
 | [battery](battery) | Double the battery, does a drone fly twice as long? The same 248 g quad hovering with 1 to 5 batteries until it comes down |
 | [restart](restart) | A drone's motors are switched off 100 m up and back on, later and later: how late can it still save itself? ArduCopter's own spool up decides most of it |
+| [grab](grab) | A bear grabs a hovering drone and tips it: why does it fight back harder and harder? 1.8 times harder after 2 seconds at the same angle, then almost 2 m the other way when it lets go |
 | [evolve](evolve) | 100 random drones, keep the best 10, copy them with small mistakes, 30 times over: what comes out, and why it still loses to a normal quad |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.

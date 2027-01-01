@@ -1,0 +1,66 @@
+[JSON:127.0.0.1    2.13] RC7: SaveWaypoint LOW
+[JSON:127.0.0.1    3.83] EKF3 IMU0 initialised
+[JSON:127.0.0.1    3.83] EKF3 IMU1 initialised
+[JSON:127.0.0.1    3.83] AHRS: EKF3 active
+[JSON:127.0.0.1    5.23] EKF3 IMU0 tilt alignment complete
+[JSON:127.0.0.1    5.23] EKF3 IMU1 tilt alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU0 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    5.33] EKF3 IMU1 MAG0 initial yaw alignment complete
+[JSON:127.0.0.1    9.23] GPS 1: probing for u-blox at 230400 baud
+[JSON:127.0.0.1    9.23] GPS 1: detected u-blox
+[JSON:127.0.0.1   19.63] EKF3 IMU0 origin set
+[JSON:127.0.0.1   19.63] EKF3 IMU1 origin set
+[JSON:127.0.0.1   19.73] Field Elevation Set: 584m
+[JSON:127.0.0.1   41.43] EKF3 IMU0 is using GPS
+[JSON:127.0.0.1   41.43] EKF3 IMU1 is using GPS
+[JSON:127.0.0.1   42.13] Warning: Arming Checks Disabled
+[JSON:127.0.0.1   42.13] Arming motors
+mark takeoff 43.13
+mark hover 56.43
+mark grab 58.43
+mark tip 30 60.93
+mark let go 64.33
+mark end 70.33
+MODE LOITER armed 128
+== fp LOITER p [30.0] 3.3 0.0 0.0
+SUM fp tilt held 26 0.6s mNm 93 rps [116 191 116 191] | 1.0s mNm 116 rps [107 200 106 199] | 1.5s mNm 145 rps [ 88 208  86 207] | 2.0s mNm 167 rps [ 69 213  67 213] | 3.0s mNm 167 rps [ 69 212  63 213] | 3.2s mNm 167 rps [ 70 212  62 213] | after: other way 29 deg, back way 25, max off 1.95 m at 1.61 s, lowest 0.51 of 0.54 armed at end 128
+ -0.40 free tilt    0 h 0.49 off 0.00 rps [150 150 150 150] g [62 62 62 62] sum 249 hand N 0.00 mNm 0
+  0.10 held tilt    0 h 0.49 off 0.00 rps [150 150 150 150] g [62 62 62 62] sum 248 hand N 0.00 mNm 0
+  0.60 held tilt    0 h 0.49 off 0.00 rps [150 150 150 150] g [62 62 62 62] sum 249 hand N 0.00 mNm 0
+  1.20 held tilt    0 h 0.49 off 0.00 rps [150 150 150 150] g [62 62 62 62] sum 249 hand N 0.00 mNm 0
+  1.50 held tilt    0 h 0.49 off 0.00 rps [150 151 150 150] g [62 62 62 62] sum 249 hand N 0.00 mNm 0
+  1.80 held tilt    0 h 0.49 off 0.00 rps [150 151 150 150] g [62 63 62 62] sum 249 hand N 0.00 mNm 0
+  2.10 held tilt    0 h 0.49 off 0.00 rps [150 151 150 150] g [62 63 62 62] sum 249 hand N 0.00 mNm 0
+  2.40 held tilt    0 h 0.49 off 0.00 rps [150 151 150 150] g [62 63 62 62] sum 249 hand N 0.01 mNm 0
+  2.70 held tilt    7 h 0.49 off 0.00 rps [131 169 130 168] g [47 78 47 78] sum 249 hand N 0.29 mNm 51
+  3.00 held tilt   26 h 0.49 off 0.00 rps [111 190 110 189] g [34 99 34 99] sum 265 hand N 1.13 mNm 96
+  3.30 held tilt   28 h 0.49 off 0.00 rps [114 196 113 195] g [ 36 106  35 105] sum 281 hand N 1.28 mNm 103
+  3.60 held tilt   27 h 0.49 off 0.00 rps [104 201 103 200] g [ 30 111  29 111] sum 280 hand N 1.26 mNm 121
+  3.90 held tilt   27 h 0.49 off 0.00 rps [ 92 206  91 206] g [ 23 117  23 116] sum 279 hand N 1.24 mNm 139
+  4.20 held tilt   26 h 0.49 off 0.00 rps [ 79 211  77 210] g [ 17 122  16 122] sum 278 hand N 1.21 mNm 156
+  4.50 held tilt   26 h 0.49 off 0.00 rps [ 69 213  67 213] g [ 13 126  12 126] sum 276 hand N 1.19 mNm 167
+  4.80 held tilt   26 h 0.49 off 0.00 rps [ 69 213  66 213] g [ 13 125  12 126] sum 275 hand N 1.19 mNm 167
+  5.10 held tilt   26 h 0.49 off 0.00 rps [ 69 213  65 213] g [ 13 125  12 126] sum 275 hand N 1.19 mNm 167
+  5.40 held tilt   26 h 0.49 off 0.00 rps [ 69 212  64 213] g [ 13 124  11 126] sum 274 hand N 1.18 mNm 167
+  5.70 held tilt   26 h 0.49 off 0.00 rps [ 70 212  62 213] g [ 13 124  11 126] sum 273 hand N 1.18 mNm 167
+  5.84 held tilt   26 h 0.49 off 0.00 rps [ 70 212  62 213] g [ 13 124  10 126] sum 272 hand N 1.18 mNm 167
+  5.94 free tilt    8 h 0.49 off 0.01 rps [133 173 133 172] g [49 83 49 82] sum 262 hand N 0.00 mNm 0
+  6.04 free tilt   13 h 0.49 off 0.04 rps [143 156 144 156] g [57 67 57 67] sum 247 hand N 0.00 mNm 0
+  6.14 free tilt   24 h 0.49 off 0.04 rps [152 154 152 154] g [63 65 64 66] sum 258 hand N 0.00 mNm 0
+  6.24 free tilt   29 h 0.49 off 0.01 rps [162 158 163 159] g [72 69 73 70] sum 283 hand N 0.00 mNm 0
+  6.34 free tilt   28 h 0.48 off 0.09 rps [164 160 165 161] g [74 70 75 71] sum 291 hand N 0.00 mNm 0
+  6.44 free tilt   23 h 0.48 off 0.23 rps [162 156 163 157] g [72 67 73 68] sum 280 hand N 0.00 mNm 0
+  6.54 free tilt   17 h 0.48 off 0.42 rps [158 152 158 152] g [69 63 69 64] sum 265 hand N 0.00 mNm 0
+  6.64 free tilt    9 h 0.48 off 0.63 rps [155 148 155 148] g [66 60 66 60] sum 253 hand N 0.00 mNm 0
+  6.74 free tilt    2 h 0.48 off 0.85 rps [154 147 151 146] g [65 60 63 59] sum 246 hand N 0.00 mNm 0
+  6.84 free tilt    4 h 0.49 off 1.08 rps [155 149 149 144] g [66 61 61 58] sum 245 hand N 0.00 mNm 0
+  6.94 free tilt   10 h 0.48 off 1.29 rps [154 151 150 146] g [66 63 62 58] sum 248 hand N 0.00 mNm 0
+  7.04 free tilt   15 h 0.48 off 1.49 rps [153 151 154 150] g [65 63 65 62] sum 254 hand N 0.00 mNm 0
+  7.14 free tilt   19 h 0.48 off 1.66 rps [152 151 158 155] g [64 63 69 66] sum 261 hand N 0.00 mNm 0
+  7.24 free tilt   22 h 0.48 off 1.80 rps [154 153 160 158] g [65 65 70 69] sum 269 hand N 0.00 mNm 0
+  7.34 free tilt   24 h 0.47 off 1.89 rps [157 157 159 159] g [68 68 70 70] sum 275 hand N 0.00 mNm 0
+  7.44 free tilt   25 h 0.47 off 1.94 rps [159 160 158 159] g [70 71 69 70] sum 278 hand N 0.00 mNm 0
+  7.89 free tilt   14 h 0.48 off 1.63 rps [151 154 152 154] g [63 65 63 66] sum 257 hand N 0.00 mNm 0
+  8.89 free tilt    8 h 0.48 off 0.07 rps [151 151 151 151] g [63 63 63 63] sum 251 hand N 0.00 mNm 0
+  9.89 free tilt    5 h 0.48 off 0.63 rps [151 150 151 150] g [63 62 63 62] sum 250 hand N 0.00 mNm 0
+ 10.89 free tilt    1 h 0.49 off 0.31 rps [150 150 150 150] g [62 62 62 62] sum 249 hand N 0.00 mNm 0
