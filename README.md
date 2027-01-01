@@ -37,6 +37,7 @@ Everything here is real ArduPilot SITL flying. Rounds 6 to 8 are drawn in Gazebo
 | [downwash](downwash) | What happens when a drone flies right over another drone? The same little drone under one its own size, then 6, 25 and 370 times heavier, with the air from the top one added to the simulator |
 | [boat](boat) | Where does a drone land if its home is a moving boat? One that follows a boat at 25 km/h until the battery gets low, and three ways to move its home along |
 | [fourbricks](fourbricks) | Same drone, same 2.3 kg brick, four spots: under it, on top, on a rope, strapped to one arm. 24 flights, only the brick on the arm brings it down, 6 out of 6 |
+| [soft](soft) | A drone with 0 to 100% soft arms: the same quad with arms from carbon tube to pool noodle. 33% and 67% still fly, at 100% the arms fold up and the motors push sideways into each other |
 
 Each round has its own README with setup steps, and each scenario folder explains what the script does and what it showed.
 
